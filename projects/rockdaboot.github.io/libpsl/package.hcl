@@ -130,7 +130,12 @@ int main(void)
 	/* The RUNTIME: lowering a non-ASCII name needs the IDNA library. With no
 	   runtime, src/psl.c:1897 leaves ret = PSL_ERR_INVALID_ARG and every
 	   #if WITH_* branch after the ASCII shortcut (:1906-1921) is compiled out. */
-	if (psl_str_to_utf8lower("\xc3\x84XAMPLE.DE", NULL, NULL, &lower) != PSL_SUCCESS
+	/* The ENCODING IS NAMED, not left NULL: with NULL, src/psl.c:2003-2013 asks
+	   nl_langinfo(CODESET), which is "ANSI_X3.4-1968" in the test sandbox's C
+	   locale, and then iconv()s the non-ASCII bytes from ASCII — PSL_ERR_TO_UTF8,
+	   which is what failed in the pass-1f seed (exit 1, "no IDNA runtime") although
+	   the build had configured Runtime: libidn2. "utf-8" takes the :2058 branch. */
+	if (psl_str_to_utf8lower("\xc3\x84XAMPLE.DE", "utf-8", NULL, &lower) != PSL_SUCCESS
 	    || strcmp(lower, "\xc3\xa4xample.de") != 0) {
 		fprintf(stderr, "no IDNA runtime: psl_str_to_utf8lower failed\n"); bad = 1;
 	}

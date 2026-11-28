@@ -199,9 +199,12 @@ if [ "$("$G" env GOROOT)" != "{{prefix}}" ]; then
   exit 1
 fi
 # VERSION is installed and says the same.
-test "$(head -n 1 "{{prefix}}/VERSION")" = "go{{version.raw}}"
-test -x "{{prefix}}/bin/gofmt"
-test -d "{{prefix}}/src/simd/archsimd"
+# Every check below SAYS what it checked when it fails. In the pass-1f seed this
+# test exited 1 after `go version` printed, with NOTHING on stderr, so the log
+# could not say which of the bare `test`s it was.
+test "$(head -n 1 "{{prefix}}/VERSION")" = "go{{version.raw}}" || { echo "VERSION says '$(head -n 1 "{{prefix}}/VERSION")'" >&2; exit 1; }
+test -x "{{prefix}}/bin/gofmt" || { echo "no executable bin/gofmt" >&2; exit 1; }
+test -d "{{prefix}}/src/simd/archsimd" || { echo "no src/simd/archsimd" >&2; exit 1; }
 
 # It compiles and runs a program, offline and with no module download or
 # toolchain switch allowed.
@@ -218,11 +221,11 @@ esac
 
 # A statically linked build needs no C compiler, whatever the builder had.
 CGO_ENABLED=0 "$G" build -trimpath -o hello .
-test "$(./hello)" = "$OUT"
+test "$(./hello)" = "$OUT" || { echo "static hello printed '$(./hello)', go run printed '$OUT'" >&2; exit 1; }
 
 # gofmt is the one this release ships: it accepts what the compiler accepts.
 "{{prefix}}/bin/gofmt" -l . > fmt.txt
-test ! -s fmt.txt
+if [ -s fmt.txt ]; then echo "gofmt -l lists:" >&2; cat fmt.txt >&2; exit 1; fi
 EOT
     },
   ]
