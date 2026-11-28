@@ -215,9 +215,17 @@ build {
     ]
   }
 
+  # ⛔ BUILD, THEN INSTALL — NOT `make -jN install` IN ONE. Seed pass 1g
+  # (2026-11-28): the top-level configure only creates the top Makefile; the
+  # subdirectories (libsframe, etc, gprof, gas, libiberty) are configured by
+  # make, as prerequisites of `all`. `make install` straight after configure
+  # entered them with no Makefile: `No rule to make target 'install'`
+  # (log :73770-73791). The `$(LLVM_CONFIG): command not found` line at :73757
+  # is the clang-plugin probe answering "no"; it did not stop configure.
   script = <<EOT
 ./configure $ARGS
-make --jobs {{ hw.concurrency }} install
+make --jobs {{ hw.concurrency }}
+make install
 EOT
 }
 
