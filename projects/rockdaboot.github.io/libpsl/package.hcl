@@ -69,6 +69,13 @@ build {
   }
 
   env = {
+    # ⛔ configure.ac:276 PKG_CHECK_MODULES finds libidn2 by pkg-config, and the
+    # build environment is closed: a dependency's lib/pkgconfig is NOT searched
+    # unless named. Seed pass 1g (2026-11-28): libidn2 2.3.8 was built and
+    # staged, yet "checking for libidn2... no" and :330-331 died with "You
+    # requested libidn2 but it is not installed or usable".
+    PKG_CONFIG_PATH = "{{deps.gnu.org/libidn2.prefix}}/lib/pkgconfig"
+
     ARGS = [
       "--prefix={{prefix}}",
 
