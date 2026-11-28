@@ -167,12 +167,21 @@ build {
     # It is spelled on the configure line, as `--with-stage1-ldflags` is in the
     # gcc recipe, because each script line is its own shell here (see the tcl
     # recipe): an `export` on a line of its own would be gone by the next.
+    #
+    # ⛔⛔ XSUBPP IS NAMED, BECAUSE perl's bin/ IS NOT ON PATH. Seed pass 1g
+    # (2026-11-28): `tta/m4/txi_perl_conf.m4:119` is
+    # `AM_MISSING_PROG([XSUBPP], [xsubpp])`, which finds nothing on PATH and
+    # falls back to `build-aux/missing xsubpp`; the XS build then died with
+    # `xsubpp: command not found` (exit 127, log :92947). The generated
+    # configure takes `XSUBPP=${XSUBPP-"${am_missing_run}xsubpp"}` (tta/configure
+    # :6036), so a value on the configure line wins. perl ships it as
+    # bin/xsubpp (log :69308).
     {
-      run = "./configure $ARGS PERL_EXT_LDFLAGS=\"-Wl,-headerpad_max_install_names -Wl,-rpath,$ZPKG_DIR\""
+      run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp PERL_EXT_LDFLAGS=\"-Wl,-headerpad_max_install_names -Wl,-rpath,$ZPKG_DIR\""
       if  = "darwin"
     },
     {
-      run = "./configure $ARGS"
+      run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp"
       if  = "linux"
     },
     "make --jobs {{ hw.concurrency }}",
