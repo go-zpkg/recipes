@@ -108,18 +108,51 @@ provides = [
 ]
 
 test {
+  # ⛔ THE LIBRARY, NOT THE TOOL, CONVERTS THE NAME. Seed pass 1g (2026-11-28):
+  # the old check ran `idn2 "räksmörgås.se"`, and idn2 converts its argument
+  # from the LOCALE's charset. The test sandbox has no UTF-8 locale (C.UTF-8
+  # is absent, so the fallback ran in the C locale: "libiconv required for
+  # non-UTF-8 character encoding: ANSI_X3.4-1968", exit 77), and the failed
+  # test made publish-stage refuse libidn2, which libpsl and curl need.
+  # idn2_to_ascii_8z takes UTF-8 bytes and consults no locale.
+  fixture = <<EOT
+#include <idn2.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+int main(void)
+{
+	char *out = NULL;
+	int rc = idn2_to_ascii_8z("r\xc3\xa4ksm\xc3\xb6rg\xc3\xa5s.se", &out, 0);
+
+	if (rc != IDN2_OK) {
+		fprintf(stderr, "idn2_to_ascii_8z: %s\n", idn2_strerror(rc));
+		return 1;
+	}
+	if (strcmp(out, "xn--rksmrgs-5wao1o.se") != 0) {
+		fprintf(stderr, "idn2 gave %s\n", out);
+		return 1;
+	}
+	idn2_free(out);
+	return 0;
+}
+EOT
+
   script = [
     "test -f \"{{prefix}}/include/idn2.h\"",
     "test -f \"{{prefix}}/lib/pkgconfig/libidn2.pc\"",
 
-    # The tool converts a name, which exercises the library end to end.
+    "cc -x c $FIXTURE -x none -o t -I{{prefix}}/include -L{{prefix}}/lib -lidn2",
     {
       run = <<EOT
 set -eu
-out=$(LC_ALL=C.UTF-8 "{{prefix}}/bin/idn2" "räksmörgås.se" 2>/dev/null || "{{prefix}}/bin/idn2" "räksmörgås.se")
-test "$out" = "xn--rksmrgs-5wao1o.se" || { echo "idn2 gave $out" >&2; exit 1; }
+LD_LIBRARY_PATH="{{prefix}}/lib:$${LD_LIBRARY_PATH:-}" DYLD_LIBRARY_PATH="{{prefix}}/lib:$${DYLD_LIBRARY_PATH:-}" ./t
 EOT
     },
+
+    # The tool starts (no conversion: that needs a locale).
+    "\"{{prefix}}/bin/idn2\" --version",
 
     # ⛔⛔ THE REGRESSION TEST FOR --with-included-libunistring, read off the
     # artifact. libidn2.pc.in is `Libs.private: @LTLIBICONV@ @LTLIBUNISTRING@`,
