@@ -200,9 +200,16 @@ build {
   # So gnu.org/texinfo is not a dependency of this recipe, and the reason is a
   # guard in the builder rather than a property of the project. Stated here
   # because the next reader deserves to know which of the two is holding.
+  #
+  # ⛔ BUILD, THEN INSTALL — NOT `make -jN install` IN ONE. Seed pass 1g
+  # (2026-11-28): `install_base` does not depend on the generated script, so
+  # with -j the install ran while `perl help2man.PL` was still writing it:
+  # `install: cannot stat 'help2man'` (log: install at :82050, generation
+  # still "Extracting help2man" at :82054).
   script = <<EOT
 ./configure $ARGS
-make --jobs {{ hw.concurrency }} install
+make --jobs {{ hw.concurrency }}
+make install
 EOT
 }
 
