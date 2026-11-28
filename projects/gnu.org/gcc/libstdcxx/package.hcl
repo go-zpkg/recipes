@@ -218,11 +218,18 @@ build {
   # ⚠ The compiler is still BUILT on the way there — libstdc++ is compiled by
   # the xgcc this tree produces, not by the host compiler — it is simply not
   # installed.
+  #
+  # ⛔ THE SCRIPT IS ONE SHELL, SO `cd` PERSISTS FROM LINE TO LINE. Seed pass 1g
+  # (2026-11-28): configure ran in build/, then the next line's `cd build`
+  # failed with `no such file or directory: "build"` — it was already inside —
+  # and so did the one after, so nothing was ever built. One `cd`, then the
+  # rest runs where it is.
   script = [
     "mkdir -p build",
-    "cd build && ../configure $ARGS",
-    "cd build && make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3",
-    "cd build && make install-target-libgcc install-target-libstdc++-v3",
+    "cd build",
+    "../configure $ARGS",
+    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3",
+    "make install-target-libgcc install-target-libstdc++-v3",
   ]
 }
 
