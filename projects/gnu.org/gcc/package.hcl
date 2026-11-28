@@ -164,9 +164,11 @@ build {
   # the script expands unquoted. The test reads the result off cc1plus.
   script = [
     "mkdir -p build",
-    "cd build && ../configure $ARGS --with-stage1-ldflags=\"-static-libstdc++ -static-libgcc\"",
-    "cd build && make --jobs {{ hw.concurrency }}",
-    "cd build && make install",
+    # One shell: `cd` persists between lines (seed pass 1g, libstdcxx), so one `cd`.
+    "cd build",
+    "../configure $ARGS --with-stage1-ldflags=\"-static-libstdc++ -static-libgcc\"",
+    "make --jobs {{ hw.concurrency }}",
+    "make install",
 
     # ⛔⛔ THE s390x TRIPLE-PREFIXED NAMES, carried from go-zpkg/packages
     # overrides/gnu.org-gcc.hcl (build.env.s390x TRIPLET = "s390x-linux-gnu" and
