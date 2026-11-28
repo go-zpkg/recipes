@@ -127,6 +127,12 @@ distributable {
     # verified with that release's flex-release-key.asc (fingerprint's second
     # host: flexlexer.org/downloads). Pinned, not built.
     "2.7.11" = "99a3ede5f61b63bef3136c5cae16d0f453e8d887c18ddc9e50bb01a4db561ace"
+
+    # 2.7.12: 1902732 bytes, recorded 2026-11-28 with `zpkb sourcepin --version
+    # 2.7.12`. The release signature was NOT verified for this pin; pinned, not
+    # built. Added because the `--check-newest-pinned` step was red on it, which
+    # blocked go-zpkg/recipes#385 (unrelated to its change).
+    "2.7.12" = "4a9de7f658d6e6c07cc6d309a6bb99395db0d1980a03ff05255126c070142c99"
   }
 
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED", a
