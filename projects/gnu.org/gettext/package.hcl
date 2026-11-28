@@ -59,6 +59,19 @@ distributable {
   }
 }
 
+# ⛔ libxml2 IS A RUNTIME DEPENDENCY, NOT ONLY A BUILD ONE. `--with-libxml2-prefix`
+# below links xgettext and libgettextlib against OUR libxml2 as a shared library,
+# so the artifact NEEDs its soname (libxml2.so.16 for 2.15; the pass-1f staged
+# gettext, a mirror build, wanted libxml2.so.2 and nothing staged provided it).
+# Declared only under `build.dependencies`, the closure of gnu.org/gettext did
+# not contain libxml2 at all — the same fault as gnu.org/grep's pcre2
+# (go-zpkg/recipes#385), caught by `zpkb builder --require-sonames`
+# (go-zpkg/zpkb#565). ncurses is the same case for libtextstyle.
+dependencies = {
+  "gnome.org/libxml2"            = "*"
+  "invisible-island.net/ncurses" = 6
+}
+
 build {
   # ⛔ THE PROJECT SHIPS ITS OWN DEPENDENCY CENSUS, and this list is read from
   # it rather than inferred: `DEPENDENCIES` names every library with what it
@@ -70,11 +83,10 @@ build {
     # present, A SUBSET OF LIBXML2 (INCLUDED IN THIS PACKAGE) will be compiled
     # into libgettextlib." We have the real one (go-zpkg/recipes#149, #150), so
     # the vendored subset is refused below by pointing configure at ours.
-    "gnome.org/libxml2" = "*"
+    # (Also a runtime dependency: see the top-level `dependencies`.)
 
     # DEPENDENCIES: "Highly recommended. Needed for styling of terminal output
     # (libtextstyle and the --color option of the 'msgcat' program)."
-    "invisible-island.net/ncurses" = 6
 
     # ⛔ DECLARED FOR `spit`, AND IT IS NOT ENOUGH ON ITS OWN — see the long
     # note below. libcurl is one of the TWO libraries that decide whether
