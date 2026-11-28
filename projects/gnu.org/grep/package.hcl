@@ -59,6 +59,17 @@ distributable {
   # `provenance` below, in prose, until there is one.
 }
 
+# ⛔⛔ PCRE2 IS A RUNTIME DEPENDENCY, NOT A BUILD ONE. `grep -P` links
+# libpcre2-8.so.0 dynamically (m4/pcre.m4:26, PKG_CHECK_MODULES), so the
+# installed binary NEEDs it. Declared under `build`, the closure of anything
+# that installs grep did not contain it: the sovereign seed staged grep with
+# no libpcre2-8.so.0 and every test that ran `grep` died with exit 127
+# (pass 1f, 2026-11-28: ca-certs, openssl, zstd, libxml2). `zpkb builder
+# --require-sonames` is the gate that names the next one of these.
+dependencies = {
+  "pcre.org/v2" = "^10"
+}
+
 build {
   # ⛔⛔ THREE CHANGES TO A 21-LINE BLOCK, EACH WITH A CONTROL.
   #
@@ -84,7 +95,6 @@ build {
   #    needs it. The constraint is upstream's and unchanged.
   dependencies = {
     "freedesktop.org/pkg-config" = "^0.29"
-    "pcre.org/v2"                = "^10"
   }
 
   env {
