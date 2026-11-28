@@ -76,6 +76,16 @@ distributable {
   # (#89). The signature URLs live in `provenance` (go-zpkg/zpkb#282).
 }
 
+# ⛔⛔ gmp AND mpfr ARE RUN-TIME DEPENDENCIES TOO, not only build ones: gawk
+# links -lmpfr -lgmp (see `build` below), so the installed binary needs both
+# libraries. Seed pass 1g (2026-11-28): the test ran with only the artifact
+# staged and died with `gawk: error while loading shared libraries:
+# libmpfr.so.6` (log :80252).
+dependencies = {
+  "gnu.org/gmp"  = "*"
+  "gnu.org/mpfr" = "*"
+}
+
 build {
   # ⛔⛔ DECLARED BECAUSE GAWK LINKS THEM AND SAYS SO NOWHERE.
   # `m4/mpfr.m4:15-18` is `AC_ARG_WITH([mpfr], …, [_do_mpfr=yes])` — the
