@@ -74,13 +74,24 @@ distributable {
 # is taken rather than 1.4.6 BECAUSE the build-time quality check is switched
 # off below, so this constraint is the only thing left standing between this
 # package and a known-buggy m4. gnu.org/m4 resolves to 1.4.21, measured.
+#
+# ⛔ gettext IS A RUN-TIME DEPENDENCY TOO, for libtextstyle. configure.ac:59 is
+# `gl_LIBTEXTSTYLE_OPTIONAL([0.20.5])`: bison links libtextstyle whenever the
+# builder has it, and gettext (>= 0.20.5) is what ships it. Seed pass 1g
+# (2026-11-28): the builder had gettext staged, bison linked libtextstyle.so.0,
+# and the test, with only bison staged, died with `error while loading shared
+# libraries: libtextstyle.so.0` (log :74846). Declared, so the probe always
+# finds it and the closure says so. gettext does not depend on bison, so this
+# adds no cycle, and it was already staged when bison built (log :13486).
 dependencies = {
-  "gnu.org/m4" = ">=1.4.16"
+  "gnu.org/m4"      = ">=1.4.16"
+  "gnu.org/gettext" = "^1"
 }
 
 build {
   dependencies = {
-    "gnu.org/make" = "*"
+    "gnu.org/make"    = "*"
+    "gnu.org/gettext" = "^1"
 
     # The same m4, at build time, because configure runs it: after the path
     # check is pre-answered, m4/m4.m4:48-72 still executes `$M4 --help` twice to
