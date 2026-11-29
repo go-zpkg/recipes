@@ -250,6 +250,14 @@ build {
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
       "-DLLDB_ENABLE_LIBXML2=ON",
 
+      # ⛔ Seed pass 1j (log :172200, :172276): zlib and zstd were found, LibXml2 was
+      # not ("missing: LIBXML2_LIBRARY LIBXML2_INCLUDE_DIR") — libxml2's prefix was
+      # not on CMAKE_PREFIX_PATH of the llvm configure although it is a runtime
+      # dependency above. cmake's FindLibXml2 (cmake/modules/FindLibXml2.cmake:72
+      # via config-ix.cmake:222) honours <PackageName>_ROOT (CMP0074, find_package
+      # docs), so the prefix is named explicitly instead of left to the search path.
+      "-DLibXml2_ROOT=\"{{deps.gnome.org/libxml2.prefix}}\"",
+
       # ⛔ REFUSED: not in this tree, so each would be found or not by chance.
       #   libpfm (688), Z3 for the static analyzer (715-731: its default is
       #   "whatever is FOUND"), OCaml/Go bindings (961), curl and httplib

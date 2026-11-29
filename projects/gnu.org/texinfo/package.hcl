@@ -198,6 +198,20 @@ build {
       run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp PERL_EXT_CFLAGS=\"-I{{deps.github.com/besser82/libxcrypt.prefix}}/include\" PERL_EXT_LDFLAGS=\"-L{{deps.github.com/besser82/libxcrypt.prefix}}/lib\""
       if  = "linux"
     },
+
+    # ⛔⛔ THE SHIPPED MAN PAGES ARE NOT REGENERATED (seed pass 1j, log :171030):
+    # `Can't locate Locale/gettext.pm ... at help2man line 30`, making info.1,
+    # makeinfo.1, texindex.1, install-info.1 and texi2dvi.1. man/Makefile.am:20-28
+    # lists them as `generated_mans` and :81-109 rebuilds each with $(HELP2MAN)
+    # whenever a prerequisite (info.c, configure.ac, ...) is newer than the
+    # page — and the release tarball SHIPS all of them (EXTRA_DIST = $(man_MANS),
+    # :37). configure.ac:121 `AM_MISSING_PROG(HELP2MAN, help2man)` finds whatever
+    # help2man the builder staged, so the artifact's pages would depend on that
+    # tool's own NLS build. Making the shipped pages newer than their sources
+    # (the same state `make dist` leaves them in) means no help2man is run; the
+    # pages are upstream's, byte for byte. Not `HELP2MAN=true`: texi2dvi.1's rule
+    # is `$(HELP2MAN) ... >$@` (:107-109) and would truncate the shipped page.
+    "touch man/*.1",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]

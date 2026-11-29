@@ -102,9 +102,18 @@ distributable {
 # (#147) both state a distributable and a build. They are here because
 # pcre2grep is linked against them, and only because the two switches below ask
 # for it.
+#
+# ⛔ bzip2's FLOOR IS 1.0.8, the only version sourceware.org/bzip2 pins (its
+# `sha256` table). Seed pass 1j (log :161428-161437): `^1` also accepted a
+# bzip2 v1.0.7 prefix (hvbqvpr4…, on LIBRARY_PATH at :161307, absent from
+# CPATH at :161314 — it has no include/), so configure's `checking for
+# bzlib.h... no` / `checking for libbz2... yes` and then
+# `** Cannot --enable-pcre2grep-libbz2 because bzlib.h was not found`
+# (configure:18430-18453 exit 1). The bzip2 BUILT in the same pass is 1.0.8 and
+# ships include/bzlib.h (its own test, `test -f include/bzlib.h`).
 dependencies = {
   "zlib.net"             = "^1"
-  "sourceware.org/bzip2" = "^1"
+  "sourceware.org/bzip2" = "^1.0.8"
 }
 
 build {
