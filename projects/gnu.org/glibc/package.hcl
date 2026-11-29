@@ -227,6 +227,17 @@ build {
       # and overriding it is a performance decision this recipe has not
       # measured.
       "--disable-profile",
+
+      # ⛔ OPTIMISATION IS REQUIRED, NOT A CHOICE. Seed pass 1j (log :161065):
+      # `include/libc-symbols.h:77: error: "glibc cannot be compiled without
+      # optimization"` while make built csu/gcc-macros.h.in — the build
+      # environment's CFLAGS carried no -O. include/libc-symbols.h:77 is the
+      # check; glibc's INSTALL (its note on CFLAGS) says that when CFLAGS is set
+      # it must include optimisation (-O2), the default being `-g -O2`.
+      # A configure argument overrides the environment's value; one word, because
+      # ARGS is expanded unquoted. -g is left out on purpose: debug info is not
+      # shipped here.
+      "CFLAGS=-O2",
     ]
   }
 

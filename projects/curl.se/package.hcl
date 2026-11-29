@@ -306,7 +306,14 @@ build {
     # available at link-time are not available runtime. Libs used at link-time:
     # -lnghttp2 -lidn2 -lpsl -lssl -lcrypto -lz" (seed pass 1i, log :42514).
     # Naming every declared library directory for configure alone fixes that.
-    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib\" ./configure $ARGS",
+    #
+    # ⛔ APPEND, NEVER REPLACE (seed pass 1j, log :42242). The builder already
+    # exports LD_LIBRARY_PATH (log :1563: binutils, glibc, ncurses, libcxx, llvm
+    # lib dirs), and /bin/sh finds libtinfow.so.6 through it. Setting the
+    # variable outright dropped those directories for ./configure's shell:
+    # "/bin/sh: error while loading shared libraries: libtinfow.so.6". The
+    # builder's own value is kept, after ours.
+    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib:$LD_LIBRARY_PATH\" ./configure $ARGS",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]

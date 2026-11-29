@@ -238,7 +238,12 @@ build {
     "mkdir -p build",
     "cd build",
     "../configure $ARGS",
-    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3",
+    # ⛔ Seed pass 1j (log :160635): libgcc's configure died "cannot compute suffix of
+    # object files: cannot compile" with the stage-1 xgcc, and the job log carries no
+    # config.log, so the cause (cc1 ran: the -S selftests at :160611-160616 passed;
+    # the step that is new is the assembler/driver) could not be read. The failing
+    # configure's own log is printed, so the next pass names it instead of guessing.
+    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3 || { tail -n 120 x86_64-pc-linux-gnu/libgcc/config.log; exit 1; }",
     "make install-target-libgcc install-target-libstdc++-v3",
   ]
 }
