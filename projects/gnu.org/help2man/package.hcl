@@ -231,9 +231,29 @@ test {
     # ⛔ THE ONE ASSERTION THAT MATTERS: help2man doing its job on a program
     # whose --help is known. `echo --help` is not it; `help2man` itself is,
     # and it is the same self-application the build uses.
-    "help2man --no-discard-stderr --output=/tmp/h2m-selftest.1 help2man",
-    "grep -q 'HELP2MAN' /tmp/h2m-selftest.1",
-    "grep -q '.TH' /tmp/h2m-selftest.1",
+    #
+    # ⛔ Seed pass 1k (log :135947-135968): `help2man --version` passed, then the
+    # next step (a second perl start, :135948-135967) exited 1 with no message
+    # at all, and zpkb's line number is unusable (`line 1` for every failure).
+    # Two things make the step quiet and fragile, and both are fixed:
+    #  - the runner has LANG=en_US.UTF-8 with no such locale installed, so every
+    #    perl start prints a `Setting locale failed` block, and with
+    #    --no-discard-stderr those warnings are folded into the `--help` text
+    #    help2man parses (help2man.PL runs the program under `LC_ALL=C`
+    #    itself, but only for the child; its own perl still runs in this
+    #    locale). LC_ALL=C is set for the step.
+    #  - the output went to a fixed /tmp path; it now goes under the build's
+    #    TMPDIR, and each command says which one failed, so a red step is
+    #    readable even without zpkb's line number.
+    {
+      run = <<EOT
+export LC_ALL=C
+out="$${TMPDIR:-/tmp}/h2m-selftest.1"
+help2man --no-discard-stderr --output="$out" help2man || { echo "help2man self-run exited $?" >&2; exit 1; }
+grep -q 'HELP2MAN' "$out" || { echo "no HELP2MAN in $out:" >&2; head -n 20 "$out" >&2; exit 1; }
+grep -q '.TH' "$out" || { echo "no .TH in $out" >&2; exit 1; }
+EOT
+    },
 
     # ⛔ A perl script with no perl is a file. This asserts the shebang
     # resolves — which is what `perl.org ^5` is there for, and what the fixup

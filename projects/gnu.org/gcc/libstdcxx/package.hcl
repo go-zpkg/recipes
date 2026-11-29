@@ -243,7 +243,14 @@ build {
     # config.log, so the cause (cc1 ran: the -S selftests at :160611-160616 passed;
     # the step that is new is the assembler/driver) could not be read. The failing
     # configure's own log is printed, so the next pass names it instead of guessing.
-    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3 || { tail -n 120 x86_64-pc-linux-gnu/libgcc/config.log; exit 1; }",
+    # ⛔ Seed pass 1k (log :134787-134791): `tail -n 120 config.log` printed only the
+    # variable dump that closes the file, because the failing conftest compile is
+    # EARLIER in it. configure's own probe (libgcc/configure.ac, AC_OBJEXT via
+    # autoconf's _AC_COMPILER_OBJEXT) writes `configure: failed program was:` and
+    # the compiler's stderr right after `checking for suffix of object files`, so
+    # the diagnostic prints that section, then repeats the compile by hand with -v
+    # (which names the cc1, as and ld it ran) so the next pass reads the cause.
+    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3 || { sed -n '/checking for suffix of object files/,/failed program was/p' x86_64-pc-linux-gnu/libgcc/config.log; grep -n -A30 'failed program was' x86_64-pc-linux-gnu/libgcc/config.log | head -n 60; printf 'int main(void){return 0;}\\n' > zpkb-diag.c; LC_ALL=C ./gcc/xgcc -B./gcc/ -v -c zpkb-diag.c -o zpkb-diag.o 2>&1; echo \"xgcc -c exit: $?\"; ls ./gcc/cc1 ./gcc/collect2 2>&1; command -v as ld; exit 1; }",
     "make install-target-libgcc install-target-libstdc++-v3",
   ]
 }
