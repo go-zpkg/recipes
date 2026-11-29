@@ -187,7 +187,19 @@ test {
     # must match the whole of é, so the result is the two surrounding letters.
     # A sed built with --disable-i18n would leave a stray byte here and pass
     # every assertion above.
-    "test \"$(printf 'aéb' | sed 's/./X/2')\" = aXb",
+    #
+    # ⛔ Seed pass 1k (log :136829-136831): `sed (GNU sed) 4.10` printed and then
+    # the test exited 1 with no message. The only assertion here that depends on
+    # the LOCALE is this one, and the runner exports LANG=en_US.UTF-8 with no such
+    # locale installed (every perl in the same log prints `Setting locale failed`
+    # and `Falling back to the standard locale ("C")`), so sed ran in the C locale
+    # where é is two single-byte characters and `s/./X/2` yields a stray byte.
+    # C.UTF-8 is built into glibc (since 2.35) and needs no locale archive, so the
+    # assertion names it instead of inheriting whatever the host exported. The
+    # first four steps are locale-independent, which is why this is the suspect;
+    # it is not proven (zpkb's line number is `line 1` for every failure), so a
+    # failure now prints what sed produced.
+    "out=\"$(printf 'aéb' | LC_ALL=C.UTF-8 sed 's/./X/2')\"; test \"$out\" = aXb || { echo \"multibyte sed produced: $(printf %s \"$out\" | od -c | head -n 3)\" >&2; exit 1; }",
   ]
 }
 

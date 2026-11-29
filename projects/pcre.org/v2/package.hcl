@@ -122,6 +122,17 @@ build {
   }
 
   env = {
+    # ⛔ Seed pass 1k (log :135135 CPATH, :135271 `checking for bzlib.h... no`,
+    # :135280): the build's CPATH carried zlib's include/ but NOT bzip2's, while
+    # LIBRARY_PATH still reached a libbz2 (`checking for libbz2... yes`), so the
+    # header probe failed although the dependency is declared. configure.ac's
+    # AC_CHECK_HEADER([bzlib.h]) uses only the compiler's default search path
+    # plus CPPFLAGS, so the dependency's include/ is named explicitly, exactly
+    # as darwinsys.com/file does for the same library (CPPFLAGS/LDFLAGS from
+    # `deps.<project>.prefix`).
+    CPPFLAGS = "-I{{deps.zlib.net.prefix}}/include -I{{deps.sourceware.org/bzip2.prefix}}/include"
+    LDFLAGS  = "-L{{deps.zlib.net.prefix}}/lib -L{{deps.sourceware.org/bzip2.prefix}}/lib"
+
     ARGS = [
       "--prefix={{prefix}}",
 
@@ -178,6 +189,9 @@ build {
   }
 
   script = [
+    # The next pass names the cause if the header is still missing: what the
+    # resolved bzip2 prefix actually holds (seed 1k could not tell).
+    "ls -la \"{{deps.sourceware.org/bzip2.prefix}}\" \"{{deps.sourceware.org/bzip2.prefix}}/include\" || true",
     "./configure $ARGS",
     "make --jobs {{ hw.concurrency }}",
     "make install",
