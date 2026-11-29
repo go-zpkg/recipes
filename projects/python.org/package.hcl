@@ -60,45 +60,21 @@ dependencies = {
   "sourceware.org/libffi"        = 3
   "sqlite.org"                   = 3
 
-  # ⚠ WHAT THIS PIN IS FOR WAS NEVER WRITTEN DOWN, and establishing it is what
-  # found the two defects below. Upstream's only note is "9.0.2 introduced a
-  # build issue on darwin", which says why the version is pinned and not why
-  # the dependency exists at all.
+  # ⛔⛔ NO tcl-lang.org / tcl-lang.org/tk HERE ANY MORE: `_tkinter` IS SPLIT OUT
+  # INTO `python.org/tkinter`, the way Debian ships python3-tk apart from python3.
   #
-  # It exists for `_tkinter`, and CPython's own files say so exactly:
+  # It was the only reason this recipe named Tcl and Tk (configure.ac:4602-4622
+  # the pkg-config queries, :4636-4643 the link test over <tcl.h> and <tk.h>,
+  # :8544-8545 `PY_STDLIB_MOD([_tkinter], [], [test "$have_tcltk" = "yes"], ...)`),
+  # and naming them closed a REAL CYCLE: tcl-lang.org/tk -> the X stack ->
+  # gnu.org/glibc -> python.org (as a build tool) -> tcl-lang.org/tk. Seed pass
+  # 1h failed on it twice ("listing versions to read a version scope" at glibc
+  # and llvm). Python is now a leaf with respect to Tk; python.org/tkinter
+  # depends on python.org and on tk, and nothing below Tk depends on it.
   #
-  #   configure.ac:4602-4622  five pkg-config queries in order, the first being
-  #                           `tcl >= 8.5.12 tk >= 8.5.12`; if none exists,
-  #                           TCLTK_CFLAGS/TCLTK_LIBS fall back to empty
-  #   configure.ac:4636-4643  a link test over `#include <tcl.h>` AND
-  #                           `#include <tk.h>` together
-  #   configure.ac:8544-8545  the `_tkinter` extension is built only
-  #                           `if test "$have_tcltk" = "yes"`
-  #
-  # ⛔ So this needs TK, not just core Tcl — which is why splitting the
-  # tcl-lang.org monolith cannot start here: nothing in this recipe passes a
-  # tcltk flag, nothing names tk, and no test imports tkinter, so the module
-  # would stop being built in silence. See #122.
-  #
-  # ⭐ And the chain that makes it work today was verified rather than assumed:
-  # the monolith builds with `--includedir={{prefix}}/include/tcl-tk`, which is
-  # not a default include path, so I expected tkinter to be broken already.
-  # Tcl's own files refute it — `unix/tcl.pc.in` carries
-  # `Cflags: -I${includedir}` and `unix/Makefile.in:828-830` installs that
-  # `tcl.pc`, so the recipe's own includedir reaches pkg-config and pkg-config
-  # reaches CPython.
-  #
-  # ⭐ #122 STEP 3, THE PIN REPLACED BY WHAT IT WAS FOR: the monolith is split,
-  # so the dependency is now NAMED PER LIBRARY — `tcl-lang.org` (libtcl, tcl.pc)
-  # and `tcl-lang.org/tk` (libtcl9tk9.0, tk.pc, which is what configure.ac:4607
-  # `tcl >= 8.5.12 tk >= 8.5.12` needs) — at `^9`, the line CPython 3.15.2 itself
-  # ships (PCbuild/get_externals.bat:60,83; Mac/BuildScript/build-installer.py:
-  # 267, both 9.0.4). The "9.0.2 introduced a build issue on darwin" note was
-  # about the tclsh install_name being unusable before install; the Tcl recipe
-  # stages around it and builds 9.0.4 on darwin. `_tkinter.c` has the 9.x arms
-  # (`#if TK_MAJOR_VERSION >= 9`, Tcl_Size).
-  "tcl-lang.org"    = "^9"
-  "tcl-lang.org/tk" = "^9"
+  # `_tkinter` is switched off in `build` with `py_cv_module__tkinter=n/a`, and
+  # the pure-Python halves that cannot work without it are removed after
+  # `make install` (see `script`).
 
   "tukaani.org/xz" = 5
   "zlib.net"       = "=1.3.1"
@@ -332,6 +308,23 @@ build {
       "--disable-optimizations",
       "--without-lto",
       "--disable-shared",
+
+      # ⛔ `_tkinter` IS NOT BUILT HERE; python.org/tkinter builds it.
+      #
+      # configure.ac:8229-8247 (PY_STDLIB_MOD) gives every extension module a
+      # state in `py_cv_module_<name>`, and its first test is
+      # `test "$modstate" != "n/a"`: a module already set to `n/a` skips the
+      # probe and AM_CONDITIONAL(MODULE__TKINTER, ...) is false, so
+      # Modules/Setup.stdlib.in:162 `@MODULE__TKINTER_TRUE@_tkinter ...` is
+      # not emitted. This is the same variable PY_STDLIB_MOD_SET_NA writes for a
+      # platform that cannot have a module (:8097-8100), and `configure`
+      # accepts any `NAME=VALUE` argument as an environment assignment, so the
+      # switch is an ARGUMENT, not a patch. There is no `--without-tk`: the
+      # only tk options are --with-tcltk-includes/--with-tcltk-libs, which say
+      # WHERE, not WHETHER. (A found-nothing would give `missing`, silently;
+      # `n/a` is the deliberate spelling, and the test below asserts that
+      # `import _tkinter` FAILS, so a Tk that creeps back in is caught.)
+      "py_cv_module__tkinter=n/a",
     ]
   }
 
@@ -346,6 +339,26 @@ build {
     "./configure $ARGS",
     "make --jobs {{ hw.concurrency }}",
     "make install",
+
+    # ⛔ THE PURE-PYTHON HALF OF tkinter GOES TOO, so what is left is a Python
+    # that is whole without Tk and `import tkinter` fails the same way
+    # everywhere. They cannot work without `_tkinter` (tkinter/__init__.py
+    # imports it at its top; idlelib and turtle import tkinter), and
+    # python.org/tkinter ships them, built from this same tarball. Debian splits
+    # python3 / python3-tk / idle the same way.
+    #
+    #   Lib/tkinter  Lib/idlelib  Lib/turtledemo  Lib/turtle.py
+    #   bin/idle3 and bin/idle3.<minor>  (Makefile.pre.in:3073 $(SCRIPT_IDLE))
+    {
+      run = <<EOT
+set -eu
+PYVER={{version.major}}.{{version.minor}}
+LIB="{{prefix}}/lib/python$PYVER"
+rm -rf "$LIB/tkinter" "$LIB/idlelib" "$LIB/turtledemo"
+rm -f "$LIB/turtle.py" "$LIB"/__pycache__/turtle.*.pyc
+rm -f "{{prefix}}/bin/idle3" "{{prefix}}/bin/idle$PYVER"
+EOT
+    },
   ]
 }
 
@@ -358,8 +371,11 @@ build {
 #   :3073  $(INSTALL_SCRIPT) $(SCRIPT_IDLE)  $(BINDIR)/idle$(VERSION)
 #   :3074  $(INSTALL_SCRIPT) $(SCRIPT_PYDOC) $(BINDIR)/pydoc$(VERSION)
 #
+# ⚠ `bin/idle3` IS NOT LISTED: it is removed after the install (see `script`)
+# and belongs to python.org/tkinter, with the idlelib it runs.
+#
 # ⚠ THE VERSIONED NAMES ARE DELIBERATELY ABSENT. `bin/python3.15`,
-# `bin/idle3.15` and friends carry the minor version, so listing them would
+# `bin/pydoc3.15` and friends carry the minor version, so listing them would
 # make `provides` wrong on the next line — and a `provides` entry that is wrong
 # for 3.16 is the defect `zpkb lint` exists to catch. The unversioned names are
 # the stable surface.
@@ -369,7 +385,6 @@ build {
 provides = [
   "bin/python3",
   "bin/python3-config",
-  "bin/idle3",
   "bin/pydoc3",
   "bin/pip3",
 ]
@@ -394,7 +409,9 @@ test {
     #   _decimal       → bytereef.org/mpdecimal
     #   pyexpat        → libexpat.github.io   (and ONLY once --with-system-expat
     #                                          is passed — see the build block)
-    #   _tkinter       → tcl-lang.org         (tk, not just core Tcl; see #122)
+    #
+    # `_tkinter` is NOT in this list any more: it is python.org/tkinter's, and
+    # the last block of this test asserts it is ABSENT here.
     {
       run = <<EOT
 set -e
@@ -402,7 +419,7 @@ set -e
 import sys
 mods = [
     "ssl", "hashlib", "sqlite3", "bz2", "lzma", "ctypes",
-    "readline", "curses", "decimal", "zlib", "pyexpat", "tkinter",
+    "readline", "curses", "decimal", "zlib", "pyexpat",
 ]
 missing = []
 for m in mods:
@@ -441,43 +458,30 @@ PY
 EOT
     },
 
-    # ⛔⛔ THE WITNESS #122 ASKED FOR, BEFORE THE tcl-lang.org MONOLITH IS SPLIT.
-    # `import tkinter` above only proves `_tkinter` exists. This proves the Tcl
-    # library behind it is LOADED and that Tk was compiled in:
-    #
-    #   tkinter.Tcl()            creates a Tcl interpreter through _tkinter —
-    #                            needs libtcl at run time, NO display
-    #   _tkinter.TCL_VERSION /   the versions _tkinter.c was COMPILED against;
-    #   _tkinter.TK_VERSION      TK_VERSION exists only because configure.ac:4636-4643
-    #                            link-tested <tk.h> too (a build with core Tcl
-    #                            alone has no `_tkinter` at all, :8544-8545)
-    #   info patchlevel          the library actually loaded must be the one
-    #                            compiled against
-    #
-    # ⚠ `package require Tk` is NOT run: it opens a display. On a headless X
-    # host it raises, and on a darwin Aqua Tk with no window server it can hang
-    # (measured on a workstation: the system tclsh waited past two minutes), so
-    # a Tk() here would make the test depend on the builder's session. A real
-    # `Tk()` is attempted only where DISPLAY is set on a non-darwin host.
-    #
-    # ⚠ WRITTEN, NOT EXECUTED: CPython's build is a factory job; this verdict
-    # comes from the next factory run, not from a session.
+    # ⛔⛔ THE SPLIT, ASSERTED FROM THIS SIDE: tkinter is python.org/tkinter's,
+    # so here `_tkinter`, `tkinter`, `idlelib` and `turtle` must NOT import and
+    # `bin/idle3` must not exist. A Tk that found its way back in (a
+    # `py_cv_module__tkinter=n/a` that stopped working, or a removal in `script`
+    # that stopped matching) would re-close the Tk -> glibc -> python cycle
+    # without any other test noticing, because an extra module is not a failure.
+    # The witness for the Tk side lives in python.org/tkinter's own test.
     {
       run = <<EOT
 set -e
 "{{prefix}}/bin/python3" - <<'PY'
-import os, sys, tkinter, _tkinter
-t = tkinter.Tcl()
-patch = t.eval("info patchlevel")
-assert patch.startswith(_tkinter.TCL_VERSION + "."), (patch, _tkinter.TCL_VERSION)
-assert _tkinter.TK_VERSION, "_tkinter was built without Tk"
-assert tkinter.TkVersion >= 8.5, tkinter.TkVersion
-print("tkinter: Tcl", patch, "Tk", _tkinter.TK_VERSION)
-if sys.platform != "darwin" and os.environ.get("DISPLAY"):
-    root = tkinter.Tk()
-    assert root.tk.call("tk", "windowingsystem") == "x11"
-    root.destroy()
+import importlib, sys
+present = []
+for m in ("_tkinter", "tkinter", "idlelib", "turtle", "turtledemo"):
+    try:
+        importlib.import_module(m)
+        present.append(m)
+    except ImportError:
+        pass
+if present:
+    print("python: modules that belong to python.org/tkinter are present:", present, file=sys.stderr)
+    raise SystemExit(1)
 PY
+test ! -e "{{prefix}}/bin/idle3"
 EOT
     },
 
@@ -572,7 +576,7 @@ unproven and should be read as such.
 ⭐ THE TEST BLOCK IS THE PART TO READ IF YOU READ ONE THING. CPython's optional
 stdlib modules are the largest auto-detection in this tree — around thirty of
 them, each built only if its library was found, with `make` exiting 0 either
-way (configure.ac:8220-8248). No flag turns that into an error. So the twelve
+way (configure.ac:8220-8248). No flag turns that into an error. So the eleven
 imports in `test` are not a formality: they are the only thing standing between
 a dependency that stops being linked and a consumer discovering it with
 `import ssl` in production.

@@ -36,6 +36,10 @@ versions {
 
 dependencies = {
   "python.org"                = "^3"
+  # `tkinter` is required below (features.check("tkinter")) and python.org no
+  # longer carries `_tkinter`: it is python.org/tkinter's, which brings Tcl and
+  # Tk 9 with it and puts its site-packages on PYTHONPATH (runtime env).
+  "python.org/tkinter"        = "~3.15"
   "libjpeg-turbo.org"         = "^3"
   "simplesystems.org/libtiff" = "^4"
   "freetype.org"              = "^2"
@@ -219,7 +223,7 @@ for f, prefix in want.items():
     if not (v or "").startswith(prefix):
         sys.exit(f + " reports " + str(v) + ", declared " + prefix)
 PYEOF
-PYTHONPATH="{{prefix}}/lib/python$PYVER/site-packages" python3 features_probe.py
+PYTHONPATH="{{prefix}}/lib/python$PYVER/site-packages:{{deps.python.org/tkinter.prefix}}/lib/python$PYVER/site-packages" python3 features_probe.py
 EOT
     },
 
@@ -344,7 +348,7 @@ cmds = t.tk.call("info", "commands", "PyImagingPhoto*")
 assert "PyImagingPhoto" in str(cmds), cmds
 print("ImageTk registered", cmds, "in Tcl", t.tk.call("info", "patchlevel"), "Tk", _tkinter.TK_VERSION)
 PYEOF
-PYTHONPATH="{{prefix}}/lib/python$PYVER/site-packages" python3 tk_probe.py
+PYTHONPATH="{{prefix}}/lib/python$PYVER/site-packages:{{deps.python.org/tkinter.prefix}}/lib/python$PYVER/site-packages" python3 tk_probe.py
 EOT
     },
 
@@ -431,8 +435,9 @@ refusals; libimagequant stays refused for its licence.
 compiles against excerpts of the 8.6 headers (src/Tk/_tkmini.h:1) and resolves
 five Tcl/Tk functions with dlsym in whatever `_tkinter` the interpreter loaded
 (src/Tk/tkImaging.c:374-421), at the moment `PIL._imagingtk` is imported
-(src/_imagingtk.c:52). python.org (3.15) is built against tcl-lang.org and
-tcl-lang.org/tk at ^9 (python.org:100-101), so that is the Tk it meets. The
+(src/_imagingtk.c:52). `_tkinter` comes from python.org/tkinter (split out of
+python.org), which is built against tcl-lang.org and tcl-lang.org/tk at ^9, so
+that is the Tk it meets. The
 pantry's `tcl.tk/tcl: ^8` dependency is dropped: nothing here links it, and a
 Tcl 8 beside a Tk 9 would be a mismatch Pillow could not see. The five
 signatures were compared with Tk 9.0.4's tkDecls.h and Tcl 9.0.4's tcl.h and
