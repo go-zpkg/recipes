@@ -145,8 +145,19 @@ build {
   #   host-dependent. That is the difference from mpfr, whose input is a
   #   package that may or may not be there, and it is why one is declared and
   #   the other is not.
+  # ⛔ DIAGNOSTIC, NOT A FIX. Seed pass 1l (gawk 5.4.2): configure printed
+  # `checking whether mpfr via "-lmpfr -lgmp" is present and usable... no`
+  # (log :96418) although gmp and mpfr are staged, so the build came out
+  # without MPFR and the `GNU MPFR` assertion below failed. The cause is not
+  # established from that log, so when configure reports it the probe's own
+  # config.log section is printed — the compiler line, its error and the
+  # library search path — and the build goes on to the test, which still
+  # refuses an artifact without MPFR.
   script = <<EOT
 ./configure $ARGS
+if ! grep -q '^#define HAVE_MPFR 1' config.h; then
+  grep -n -B3 -A45 'checking whether mpfr via' config.log || true
+fi
 make --jobs {{ hw.concurrency }} install
 EOT
 }

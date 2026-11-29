@@ -240,8 +240,16 @@ test {
     # no LOCATE_PATH reports that path missing (locate.c:1786-1789) and that is
     # the honest answer. `--localstatedir=/var` would make it work by reaching
     # into the HOST, which is the trade this recipe declines.
-    "locate zzz-no-such-name > t/loc.out 2>&1 || true",
-    "grep -q 'var/locatedb' t/loc.out",
+    #
+    # Seed pass 1l (findutils 4.11.0) failed this assertion with no output to
+    # say what locate printed instead, so the failure now shows it. The
+    # assertion itself is unchanged.
+    {
+      run = <<EOT
+locate zzz-no-such-name > t/loc.out 2>&1 || true
+grep -q 'var/locatedb' t/loc.out || { echo "locate printed, expected var/locatedb:" >&2; cat t/loc.out >&2; echo "prefix is {{prefix}}" >&2; exit 1; }
+EOT
+    },
 
     # ⛔⛔ THE ASSERTION FOR --without-selinux, read off the artifact: a linked
     # library is a NEEDED entry, a literal string in the ELF dynamic section, so

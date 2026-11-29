@@ -146,7 +146,15 @@ test {
     "printf 'alpha\\nbeta\\n' | grep -q '^beta$'",
     "printf 'alpha\\nbeta\\n' | egrep -q 'al(pha|ias)'",
     "printf 'a.c\\nabc\\n' | fgrep -q 'a.c'",
-    "! printf 'alpha\\n' | grep -q 'gamma'",
+    #
+    # Written `if … then exit 1`, not `! a | b`. The factory runs a test under
+    # mvdan.cc/sh v3.14.1, which fires the ERR trap and aborts on a NEGATED
+    # PIPELINE whose status is non-zero before the negation — bash exempts it.
+    # Measured with a scratch program on that version: `set -e; ! printf 'a\n' |
+    # grep -q g; echo after` exits 1 without printing `after` (a negated simple
+    # command is fine). Seed pass 1l, grep 3.12: `zpkb test: line 81 exited 1:
+    # printf alpha\n`. The assertion is the same — grep must NOT match.
+    "if printf 'alpha\\n' | grep -q 'gamma'; then echo 'grep matched gamma in alpha' >&2; exit 1; fi",
 
     # -P is the reason pcre.org/v2 is a dependency at all. If PCRE2 were absent
     # at build time, configure's AM_CONDITIONAL([USE_PCRE]) (configure.ac:218)

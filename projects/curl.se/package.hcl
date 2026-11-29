@@ -313,7 +313,17 @@ build {
     # variable outright dropped those directories for ./configure's shell:
     # "/bin/sh: error while loading shared libraries: libtinfow.so.6". The
     # builder's own value is kept, after ours.
-    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib:$LD_LIBRARY_PATH\" ./configure $ARGS",
+    #
+    # ⛔ Seed pass 1l (log :42187-42188) fails the SAME check again although the
+    # builder's own LD_LIBRARY_PATH (log :41903) now names every one of the six
+    # libraries' directories (nghttp2, openssl lib and lib64, libpsl, zlib, libidn2,
+    # libunistring), and curl-functions.m4:3973 appends it
+    # (LD_LIBRARY_PATH=$CURL_LIBRARY_PATH:$old). So the directories are not the
+    # cause and the log does not say what is: the conftest's own compile and run
+    # output is in config.log, not in the job log. On failure it is printed (the
+    # `checking runtime libs availability` section, acinclude.m4:992-1001), so the
+    # next pass reads the loader's or the linker's own message.
+    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib:$LD_LIBRARY_PATH\" ./configure $ARGS || { grep -n -B2 -A40 'checking runtime libs availability' config.log; exit 1; }",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]

@@ -313,11 +313,25 @@ C
 "{{prefix}}/bin/xgettext" --language=C --keyword=gettext -o "$d/out.pot" "$d/hello.c"
 grep -q "a translatable string" "$d/out.pot"
 # A catalogue has to compile and then be readable again.
-sed -e 's/CHARSET/UTF-8/' "$d/out.pot" > "$d/fr.po"
+# ⛔ Seed pass 1l (log :27841, line 102): the grep of back.po failed. msgfmt
+# writes only TRANSLATED messages into a .mo (an entry with an empty msgstr is
+# left out, and this test fed it the extracted .pot, whose msgstr is empty), so
+# msgunfmt printed a header and nothing else. The test gave the round trip no
+# message to carry. The catalogue now holds one translation, and BOTH the msgid
+# and the msgstr must come back.
+cat > "$d/fr.po" <<'PO'
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "a translatable string"
+msgstr "une chaine traduisible"
+PO
 "{{prefix}}/bin/msgfmt" -o "$d/fr.mo" "$d/fr.po"
 test -s "$d/fr.mo"
 "{{prefix}}/bin/msgunfmt" "$d/fr.mo" > "$d/back.po"
-grep -q "a translatable string" "$d/back.po"
+grep -q "a translatable string" "$d/back.po" || { echo "msgunfmt output:" >&2; cat "$d/back.po" >&2; exit 1; }
+grep -q "une chaine traduisible" "$d/back.po" || { echo "msgunfmt output:" >&2; cat "$d/back.po" >&2; exit 1; }
 EOT
     },
 

@@ -237,20 +237,20 @@ build {
   script = [
     "mkdir -p build",
     "cd build",
+    # ⛔ Seed pass 1l (log :163046-163048): libgcc's configure ran the stage-1
+    # `xgcc` with `--rtlib=compiler-rt` and `--unwindlib=none` and it answered
+    # `xgcc: error: unrecognized command-line option`. Those are the HOST
+    # compiler's (clang's) flags, carried in the toolchain's CFLAGS/CXXFLAGS/
+    # LDFLAGS. GCC's top-level configure.ac copies CFLAGS into CFLAGS_FOR_TARGET
+    # (and CXXFLAGS, LDFLAGS likewise) when those are unset, so the target
+    # compiler, which is GCC, inherits them. Name the *_FOR_TARGET variables
+    # ourselves with the two clang-only options removed; every other flag
+    # (sysroot, -isystem, -B, -L, -fPIC) is kept, because the target libraries
+    # need the staged glibc. `-g -O2`, GCC's own default for them, is put back
+    # in front because naming the variable replaces that default.
+    "for v in CFLAGS CXXFLAGS LDFLAGS; do x=\"$${!v:-}\"; x=\"$${x//--rtlib=compiler-rt/}\"; x=\"$${x//--unwindlib=none/}\"; p=\"-g -O2 \"; [ \"$${v}\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$${p}$${x}\"; done",
     "../configure $ARGS",
-    # ⛔ Seed pass 1j (log :160635): libgcc's configure died "cannot compute suffix of
-    # object files: cannot compile" with the stage-1 xgcc, and the job log carries no
-    # config.log, so the cause (cc1 ran: the -S selftests at :160611-160616 passed;
-    # the step that is new is the assembler/driver) could not be read. The failing
-    # configure's own log is printed, so the next pass names it instead of guessing.
-    # ⛔ Seed pass 1k (log :134787-134791): `tail -n 120 config.log` printed only the
-    # variable dump that closes the file, because the failing conftest compile is
-    # EARLIER in it. configure's own probe (libgcc/configure.ac, AC_OBJEXT via
-    # autoconf's _AC_COMPILER_OBJEXT) writes `configure: failed program was:` and
-    # the compiler's stderr right after `checking for suffix of object files`, so
-    # the diagnostic prints that section, then repeats the compile by hand with -v
-    # (which names the cc1, as and ld it ran) so the next pass reads the cause.
-    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3 || { sed -n '/checking for suffix of object files/,/failed program was/p' x86_64-pc-linux-gnu/libgcc/config.log; grep -n -A30 'failed program was' x86_64-pc-linux-gnu/libgcc/config.log | head -n 60; printf 'int main(void){return 0;}\\n' > zpkb-diag.c; LC_ALL=C ./gcc/xgcc -B./gcc/ -v -c zpkb-diag.c -o zpkb-diag.o 2>&1; echo \"xgcc -c exit: $?\"; ls ./gcc/cc1 ./gcc/collect2 2>&1; command -v as ld; exit 1; }",
+    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3",
     "make install-target-libgcc install-target-libstdc++-v3",
   ]
 }

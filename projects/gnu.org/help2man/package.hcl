@@ -242,6 +242,18 @@ test {
     #    help2man parses (help2man.PL runs the program under `LC_ALL=C`
     #    itself, but only for the child; its own perl still runs in this
     #    locale). LC_ALL=C is set for the step.
+    #
+    # ⛔ Seed pass 1l (log :175907-175918) showed LC_ALL=C was not enough: the
+    # loader prints `perl: …/libxcrypt/…/libcrypt.so.1: no version
+    # information available (required by …/bin/perl)` on every perl start, and
+    # with --no-discard-stderr help2man folded that line into the `--help` and
+    # `--version` text, so its man page was written for a program called
+    # `perl:` (`.TH PERL:`) and the HELP2MAN assertion failed. The flag is
+    # gone: by default help2man discards the child's stderr, which is what
+    # keeps the loader out of the parsed text. The assertions below are
+    # unchanged. The warning itself is a separate defect (perl requires
+    # symbol versions from a libcrypt.so.1 that carries none) and is not
+    # fixed here.
     #  - the output went to a fixed /tmp path; it now goes under the build's
     #    TMPDIR, and each command says which one failed, so a red step is
     #    readable even without zpkb's line number.
@@ -249,7 +261,7 @@ test {
       run = <<EOT
 export LC_ALL=C
 out="$${TMPDIR:-/tmp}/h2m-selftest.1"
-help2man --no-discard-stderr --output="$out" help2man || { echo "help2man self-run exited $?" >&2; exit 1; }
+help2man --output="$out" help2man || { echo "help2man self-run exited $?" >&2; exit 1; }
 grep -q 'HELP2MAN' "$out" || { echo "no HELP2MAN in $out:" >&2; head -n 20 "$out" >&2; exit 1; }
 grep -q '.TH' "$out" || { echo "no .TH in $out" >&2; exit 1; }
 EOT
