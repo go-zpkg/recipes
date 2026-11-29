@@ -89,6 +89,9 @@ build {
     # terminal library is what the `info` program links against.
     "perl.org"                     = "~5.44"
     "invisible-island.net/ncurses" = "*"
+
+    # crypt.h, for perl's CORE/reentr.h; see the linux configure line below.
+    "github.com/besser82/libxcrypt" = "^4"
   }
 
   # ⛔⛔ THE TERMINAL LIBRARY IS AUTO-DETECTED FROM EIGHT CANDIDATES, AND ITS
@@ -180,8 +183,19 @@ build {
       run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp PERL_EXT_LDFLAGS=\"-Wl,-headerpad_max_install_names -Wl,-rpath,$ZPKG_DIR\""
       if  = "darwin"
     },
+    # ⛔⛔ THE XS MODULES NEED perl's OWN HEADER DEPENDENCY. Seed pass 1i
+    # (2026-11-29, log :170516): `perl/lib/5.44.0/x86_64-linux-thread-multi/CORE/
+    # reentr.h:126:16: fatal error: 'crypt.h' file not found`. perl was built
+    # against github.com/besser82/libxcrypt (perl.org/package.hcl:196,
+    # -Dlocincpth) and its CORE headers include <crypt.h>, so anything that
+    # compiles against them needs that include directory — which is not a
+    # system one in this store. tta/configure.ac:300 builds
+    # CFLAGS="$PERL_EXT_CFLAGS $perl_conf_CFLAGS" and :445 sets CFLAGS to
+    # PERL_EXT_CFLAGS alone, so the knob the project documents for "Compiler
+    # flags for a Perl extension" (AC_ARG_VAR, :268) is where it goes; the -L is
+    # for the -lcrypt in perl's perllibs.
     {
-      run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp"
+      run = "./configure $ARGS XSUBPP={{deps.perl.org.prefix}}/bin/xsubpp PERL_EXT_CFLAGS=\"-I{{deps.github.com/besser82/libxcrypt.prefix}}/include\" PERL_EXT_LDFLAGS=\"-L{{deps.github.com/besser82/libxcrypt.prefix}}/lib\""
       if  = "linux"
     },
     "make --jobs {{ hw.concurrency }}",

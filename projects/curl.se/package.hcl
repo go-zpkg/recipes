@@ -296,7 +296,17 @@ build {
   }
 
   script = [
-    "./configure $ARGS",
+    # ⛔ configure RUNS a conftest linked with every library found so far
+    # (acinclude.m4:985-1006 CURL_VERIFY_RUNTIMELIBS, "runtime libs availability")
+    # and gives it LD_LIBRARY_PATH=$CURL_LIBRARY_PATH (m4/curl-functions.m4:3973).
+    # configure.ac adds a directory to CURL_LIBRARY_PATH for openssl (:3082-3084
+    # for idn, :3183 nghttp2, curl-openssl.m4:318) but NOT for zlib or libpsl, and
+    # the conftest has no RUNPATH, so in a store whose libraries are not on the
+    # loader's default path it died: "configure: error: one or more libs
+    # available at link-time are not available runtime. Libs used at link-time:
+    # -lnghttp2 -lidn2 -lpsl -lssl -lcrypto -lz" (seed pass 1i, log :42514).
+    # Naming every declared library directory for configure alone fixes that.
+    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib\" ./configure $ARGS",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]
