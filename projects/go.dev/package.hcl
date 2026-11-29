@@ -224,20 +224,20 @@ CGO_ENABLED=0 "$G" build -trimpath -o hello .
 test "$(./hello)" = "$OUT" || { echo "static hello printed '$(./hello)', go run printed '$OUT'" >&2; exit 1; }
 
 # gofmt is the one this release ships: it accepts what the compiler accepts.
-# ⛔ Seed pass 1k (log :139667): `gofmt -l .` listed main.go, i.e. it judged the
-# FIXTURE's layout, not the binary. That file is the heredoc written by the
-# test runner (fixture above), and the runner decides its trailing newline and
-# indentation; gofmt's canonical form requires exactly one final newline, so a
-# runner that trims it makes `-l` list a perfectly valid program. What this step
-# is for is that the gofmt SHIPPED in the artifact runs and parses what the
-# compiler just accepted, so it asserts that (-e: report every syntax error,
-# exit non-zero on one) and formats a copy, rather than demanding the
-# runner's text already be canonical. The diff is printed when the layout
-# differs, so the cause is visible instead of being a bare listing.
-"{{prefix}}/bin/gofmt" -e main.go > fmt-out.go || { echo "gofmt rejected main.go" >&2; exit 1; }
-test -s fmt-out.go || { echo "gofmt printed nothing for main.go" >&2; exit 1; }
-if ! cmp -s main.go fmt-out.go; then echo "note: main.go is not gofmt-canonical (fixture layout); gofmt -d:" >&2; "{{prefix}}/bin/gofmt" -d main.go >&2 || true; fi
-"$G" vet . || { echo "go vet rejected the formatted program" >&2; exit 1; }
+# Seed pass 1k (log :139667): `gofmt -l .` listed main.go and the cause was not
+# visible, because only the bare listing was printed.
+#
+# ⛔ THE GATE STAYS: `gofmt -l .` listing ANY file fails this test, as it did
+# before pass 1k. Only the diagnostics were added: the diff of every listed
+# file is printed, so the next pass shows what gofmt wanted changed.
+"{{prefix}}/bin/gofmt" -l . > fmt.txt
+if [ -s fmt.txt ]; then
+  echo "gofmt -l lists:" >&2
+  cat fmt.txt >&2
+  "{{prefix}}/bin/gofmt" -d . >&2 || true
+  exit 1
+fi
+"$G" vet . || { echo "go vet rejected the program" >&2; exit 1; }
 EOT
     },
   ]
