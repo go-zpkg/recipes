@@ -210,6 +210,10 @@ build {
 ./configure $ARGS
 make --jobs {{ hw.concurrency }}
 make install
+# ⛔ The script's `#!` is perl's $Config{startperl}: perl's own +builddir path,
+# dead once perl is renamed to its final prefix. Seed pass 1i: help2man test
+# "fork/exec …/bin/help2man: no such file or directory" (log :162907).
+fix-shebangs.ts {{prefix}}/bin/help2man
 EOT
 }
 

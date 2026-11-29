@@ -152,7 +152,7 @@ test {
     # at build time, configure's AM_CONDITIONAL([USE_PCRE]) (configure.ac:218)
     # would turn it off and grep would still install — so the dependency is only
     # really asserted here.
-    "printf 'x42\\n' | grep -qP '\\\\d{2}'",
+    "printf 'x42\\n' | grep -qP '\\d{2}'",
   ]
 }
 
