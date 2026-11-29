@@ -206,6 +206,16 @@ build {
       # are large: `--disable-libstdcxx-pch` keeps the installed tree to the
       # library and its headers.
       "--disable-libstdcxx-pch",
+
+      # ⛔ NO FIXINCLUDES. `all-target-libgcc` depends on `all-gcc`, whose
+      # `stmp-fixinc` copies and patches the libc headers found in the native
+      # system header dir, and in a tree with no /usr/include it dies "The
+      # directory (BUILD_SYSTEM_HEADER_DIR) that should contain system headers
+      # does not exist: /usr/include" (seed pass 1i, log :160937). gcc/configure.ac
+      # :2637-2639 sets STMP_FIXINC='' when enable_fixincludes=no. This artifact
+      # installs the runtime, not the compiler, so the patched header copies it
+      # would produce are never shipped.
+      "--disable-fixincludes",
     ]
   }
 
