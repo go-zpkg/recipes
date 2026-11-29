@@ -461,7 +461,26 @@ done
 EOT
     },
     "mv $FIXTURE $FIXTURE.c",
-    "clang $ARGS $FIXTURE.c",
+    # ⛔ DIAGNOSTIC, NOT A FIX. Seed pass 1l (llvm.org 23.1.6) failed here at
+    # link time: `undefined symbol: _Unwind_Backtrace` and `_Unwind_GetIP`,
+    # referenced from libclang_rt.asan.a, i.e. nothing in the link provided
+    # an unwinder. The cause is not established from that log: the compile
+    # line the test sandbox's `clang` really runs (does it carry
+    # `--unwindlib=none`, as the build wrapper's does?) and whether any
+    # libgcc_s / libunwind is on the search path are what the failure now
+    # prints. The assertion — the sanitizer fixture links and runs — is
+    # unchanged.
+    {
+      run = <<EOT
+if ! clang $ARGS $FIXTURE.c; then
+  echo "--- link line (clang -###):" >&2
+  clang -### $ARGS $FIXTURE.c 2>&1 | tail -n 12 >&2 || true
+  echo "--- unwinders on the zpkg store:" >&2
+  find "$ZPKG_DIR" -maxdepth 5 \( -name 'libgcc_s*' -o -name 'libunwind*' -o -name 'libgcc_eh*' \) 2>/dev/null | head -n 20 >&2 || true
+  exit 1
+fi
+EOT
+    },
     "./a.out",
   ]
 

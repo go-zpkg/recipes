@@ -234,10 +234,9 @@ build {
       # environment's CFLAGS carried no -O. include/libc-symbols.h:77 is the
       # check; glibc's INSTALL (its note on CFLAGS) says that when CFLAGS is set
       # it must include optimisation (-O2), the default being `-g -O2`.
-      # A configure argument overrides the environment's value; one word, because
-      # ARGS is expanded unquoted. -g is left out on purpose: debug info is not
-      # shipped here.
-      "CFLAGS=-O2",
+      # A configure argument overrides the environment's value. -g is left out on
+      # purpose: debug info is not shipped here. The CFLAGS argument itself is in
+      # `script`, because it is two words and ARGS is expanded unquoted.
     ]
   }
 
@@ -252,7 +251,15 @@ build {
   working-directory = "build"
 
   script = [
-    "../configure $ARGS",
+    # ⛔ Seed pass 1l (log :172604-172612): clang's -Werror stopped elf/tunconf.c
+    # at :338, :340 and :346 with `-Wsingle-bit-bitfield-constant-conversion`
+    # ("implicit truncation from 'int' to a one-bit wide bit-field changes value
+    # from 1 to -1"): glibc declares the members as signed one-bit fields and
+    # assigns 1. configure.ac:557-566 accepts clang >= 18 (see the head of this
+    # file), so the compiler is supported and the diagnostic is clang-specific
+    # and harmless (the fields are only tested for non-zero). Only THAT warning
+    # is demoted from an error, and it still prints; every other -Werror holds.
+    "../configure $ARGS \"CFLAGS=-O2 -Wno-error=single-bit-bitfield-constant-conversion\"",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]

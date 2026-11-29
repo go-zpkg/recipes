@@ -169,18 +169,13 @@ EOT
 }
 
 test {
-  fixture = <<EOT
-package main
-
-import (
-	"fmt"
-	"runtime"
-)
-
-func main() {
-	fmt.Println("Hello World", runtime.Version())
-}
-EOT
+  # ⛔ NO TRAILING NEWLINE IN THE STRING, ON PURPOSE. zpkb writes the fixture
+  # with `cat <<EOF > $FIXTURE` + contents + a newline (buildscript.go:411-416
+  # wrapFixture), and an HCL heredoc already ends in one, so main.go came out
+  # with a blank last line and `gofmt -l .` listed it — the diff in seed pass
+  # 1l (log :201199-201208) is exactly that line. The gofmt gate is unchanged;
+  # the fixture is now what gofmt wants.
+  fixture = "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n)\n\nfunc main() {\n\tfmt.Println(\"Hello World\", runtime.Version())\n}"
 
   script = [
     {
