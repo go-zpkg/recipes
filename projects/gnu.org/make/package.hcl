@@ -156,7 +156,7 @@ test {
     # (`build/runner.go:303-305`). A make that cannot run a command would pass
     # every assertion above and then fail every `./configure` with a message
     # about something else entirely.
-    "cd /tmp/make-selftest && printf 'all:\\n\\t@echo $$(shell echo shell-works)\\n' > Makefile2 && test \"$(make -f Makefile2)\" = shell-works",
+    "cd /tmp/make-selftest && printf 'all:\\n\\t@echo $(shell echo shell-works)\\n' > Makefile2 && test \"$(make -f Makefile2)\" = shell-works",
 
     # The job server, kept on by default above: two targets under -j2, which is
     # how every build in this factory runs. A make built without it still

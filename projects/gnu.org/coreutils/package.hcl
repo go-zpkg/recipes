@@ -325,7 +325,8 @@ test {
 
     # The flag's two programs. Without --enable-install-program they are not
     # in the store at all, and nothing else in the seed provides them.
-    "kill -l | grep -q TERM",
+    # `kill` is a builtin the test interpreter (mvdan/sh) does not implement.
+    "\"{{prefix}}/bin/kill\" -l | grep -q TERM",
     "uptime --version | grep {{version.raw}}",
 
     # ⛔⛔ THE ASSERTION FOR --without-openssl, and it is about the ANSWER
