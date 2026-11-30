@@ -248,7 +248,18 @@ build {
     # (sysroot, -isystem, -B, -L, -fPIC) is kept, because the target libraries
     # need the staged glibc. `-g -O2`, GCC's own default for them, is put back
     # in front because naming the variable replaces that default.
-    "for v in CFLAGS CXXFLAGS LDFLAGS; do x=\"$${!v:-}\"; x=\"$${x//--rtlib=compiler-rt/}\"; x=\"$${x//--unwindlib=none/}\"; p=\"-g -O2 \"; [ \"$${v}\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$${p}$${x}\"; done",
+    #
+    # ⛔ Seed pass 1n (config.log, log :67627): the strip of two named flags was
+    # not enough. `cc1: error: '-Wno-error=incompatible-function-pointer-types':
+    # no option '-Wincompatible-function-pointer-types'` — a third clang-only
+    # option (a warning demotion) reached the target compiler, and every further
+    # clang warning would do the same. So the target flags are now built from an
+    # ALLOW-LIST of the option kinds a GCC target build needs (sysroot, include
+    # and library paths, -D/-U, -l, -Wl, optimisation, -g, PIC, -m, -pipe) and
+    # every other word, all -W*/-f* warning and diagnostics switches included, is
+    # dropped. A flag a recipe depends on that is not in the list is the one to
+    # add here, by name.
+    "for v in CFLAGS CXXFLAGS LDFLAGS; do keep=; take=; for w in $${!v:-}; do if [ -n \"$take\" ]; then keep=\"$keep $w\"; take=; continue; fi; case \"$w\" in -isystem|-idirafter|-iquote|-include) keep=\"$keep $w\"; take=1;; --sysroot=*|-isystem*|-idirafter*|-iquote*|-I*|-B*|-L*|-l*|-D*|-U*|-Wl,*|-fPIC|-fpic|-fPIE|-fpie|-g|-g[0-9]|-O|-O[0-9sgz]|-m64|-march=*|-mtune=*|-pipe) keep=\"$keep $w\";; esac; done; p=\"-g -O2\"; [ \"$v\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$p$keep\"; done",
     "../configure $ARGS",
     # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
     # run (the selftests at :162946-162950), then `configure-target-libgcc`
