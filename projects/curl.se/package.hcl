@@ -323,7 +323,7 @@ build {
     # output is in config.log, not in the job log. On failure it is printed (the
     # `checking runtime libs availability` section, acinclude.m4:992-1001), so the
     # next pass reads the loader's or the linker's own message.
-    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib:$LD_LIBRARY_PATH\" ./configure $ARGS || { grep -n -B2 -A40 'checking runtime libs availability' config.log; exit 1; }",
+    "LD_LIBRARY_PATH=\"{{deps.zlib.net.prefix}}/lib:{{deps.rockdaboot.github.io/libpsl.prefix}}/lib:{{deps.gnu.org/libidn2.prefix}}/lib:{{deps.nghttp2.org.prefix}}/lib:{{deps.openssl.org.prefix}}/lib:$LD_LIBRARY_PATH\" ./configure $ARGS || { grep -n -B2 -A40 'checking runtime libs availability' config.log; for d in {{deps.zlib.net.prefix}} {{deps.rockdaboot.github.io/libpsl.prefix}} {{deps.gnu.org/libidn2.prefix}} {{deps.nghttp2.org.prefix}} {{deps.openssl.org.prefix}}; do find \"$d\" -name '*.so*' -type f -exec sh -c 'echo \"== $1\"; readelf -d \"$1\" | grep -E \"NEEDED|RPATH|RUNPATH\"' sh {} \\; ; done; exit 1; }",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]
@@ -367,6 +367,14 @@ for want in HTTP2 libz SSL PSL IDN; do
   grep -qw "$want" feat.txt || { echo "curl lacks the $want feature" >&2; exit 1; }
 done
 grep -q "libpsl/" libs.txt || { echo "curl -V does not name libpsl" >&2; exit 1; }
+# No ICU backend: libidn2 is the IDN library, so neither the binary nor
+# libcurl may NEED a libicu* (the build's conftest died on libicudata.so.71).
+for f in "{{prefix}}/bin/curl" "{{prefix}}"/lib/libcurl.so*; do
+  [ -f "$f" ] || continue
+  if readelf -d "$f" | grep NEEDED | grep -q libicu; then
+    echo "$f links libicu:" >&2; readelf -d "$f" | grep NEEDED >&2; exit 1
+  fi
+done
 grep -q "libidn2/" libs.txt || { echo "curl -V does not name libidn2" >&2; exit 1; }
 # The closed probes, asserted as ABSENCES: a builder that has the library
 # would otherwise link it.

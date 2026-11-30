@@ -262,7 +262,11 @@ EOT
     {
       run = <<EOT
 "{{prefix}}/bin/pcre2test" -C > cfg.txt 2>&1
-grep -q "Just-in-time compiler support: yes" cfg.txt || {
+# pcre2test -C prints `  Just-in-time compiler support` as a bare line when
+# JIT is built, and `  No just-in-time compiler support` when it is not; there
+# is no ": yes" suffix (seed pass 1m, log :180961 — the build HAD JIT and the old
+# pattern, which expected a suffix, called it missing). The line is matched whole.
+grep -q "^  Just-in-time compiler support$" cfg.txt || {
   echo "JIT is not compiled in — --enable-jit was dropped or the hardware probe ran" >&2
   cat cfg.txt >&2
   exit 1

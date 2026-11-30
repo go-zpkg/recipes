@@ -59,6 +59,9 @@ distributable {
   # two hosts agree, not that the author signed.
   sha256 = {
     "1.5.22" = "b31cbc50f9e2ad4adf8dd3958807e4e7b8f4e588b080f8dbddbe465ceefb9231"
+    # 1.6: one fetch with `zpkb sourcepin` from the GitHub release asset (4117808
+    # bytes); no second host or signature was checked for this version.
+    "1.6" = "1f755466ac0fd08682726975b474e352134541d191f613dac0035d8fd988b8e0"
   }
 }
 

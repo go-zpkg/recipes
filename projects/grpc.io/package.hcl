@@ -55,6 +55,8 @@ distributable {
   # (third_party/envoy-api, googleapis and xds are empty directories in it).
   sha256 = {
     "1.85.4" = "e2382869a2837e2e4f9d5ad291ae8e4b256d44def4d6839c2930a9f7b433249a"
+    # 1.86.0: one fetch with `zpkb sourcepin` (16459844 bytes), github.com only.
+    "1.86.0" = "03d350c8823a82a01612032a564a98d98bf20755d66dbc23107a853c5517cf32"
   }
 }
 

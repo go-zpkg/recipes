@@ -246,8 +246,21 @@ test {
     # assertion itself is unchanged.
     {
       run = <<EOT
-locate zzz-no-such-name > t/loc.out 2>&1 || true
-grep -q 'var/locatedb' t/loc.out || { echo "locate printed, expected var/locatedb:" >&2; cat t/loc.out >&2; echo "prefix is {{prefix}}" >&2; exit 1; }
+rc=0
+locate zzz-no-such-name > t/loc.out 2>&1 || rc=$?
+# Seed pass 1m (log :90853): locate printed NOTHING at all, not even the usual
+# "No such file" — so it neither failed on a missing database nor printed one.
+# On failure the exit status, the database `locate -S` reports, LOCATE_PATH and
+# the prefix's var/ are shown, which is what separates "a database exists here"
+# from "locate was built with another default path".
+grep -q 'var/locatedb' t/loc.out || {
+  echo "locate printed, expected var/locatedb (exit $rc):" >&2
+  cat t/loc.out >&2
+  echo "prefix is {{prefix}}; LOCATE_PATH=\"$${LOCATE_PATH:-}\"" >&2
+  locate -S >&2 || true
+  ls -laR "{{prefix}}/var" >&2 || true
+  exit 1
+}
 EOT
     },
 
