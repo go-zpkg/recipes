@@ -113,6 +113,10 @@ distributable {
   # this was written, and three days later it was not — the default build was
   # a refusal. Verified the same way; the measurement is in provenance.
   sha256 = {
+    # 7.3.7 added 2026-11-30 (seed pass 1n): zpkb sourcepin --sig auto
+    # --sig-covers decompressed, gregkh key (github.com/gregkh.gpg), fingerprint
+    # 647F 2865 4894 E3BD 4571 99BE 38DB BDC8 6092 693E; signature GOOD.
+    "7.3.7"  = "c4cbb90c12f90d59e49320b9ab0b5e7b7de0c15dd56ede5bc0c81ba16b30e59d"
     "7.3.6"  = "8183d475a76a0faffa92d6cd500af421f589dfd0300a0f1060bb875e11d45723"
     "7.3.5"  = "8f293f83d54f0b7b9be56863ebc5e4ea79d73e530b4ae55c572be97ef39f0990"
     "7.3.4"  = "b11b6df8295e8e991ff040b71aaa4994a8b55caa23b6b092907f195b5840fd1f"
