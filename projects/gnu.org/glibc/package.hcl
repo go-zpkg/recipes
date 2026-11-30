@@ -279,6 +279,15 @@ build {
     # the compiler's own, so no path is spelled here.
     "make --jobs {{ hw.concurrency }} '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
     "make install '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    # ⛔ Seed pass 1n (log :23152-26048): `make install` ran localedef's INSTALL
+    # but compiled no locale, so the package carried no C.UTF-8, and gnu.org/sed's
+    # multibyte assertion (`LC_ALL=C.UTF-8`) failed with `locale -a` listing only
+    # C and POSIX. Since glibc 2.35 C.UTF-8 is a real locale that has to be
+    # installed (localedata/SUPPORTED lists C.UTF-8/UTF-8; localedata/Makefile
+    # :552-577 build-one-locale runs the freshly built localedef for one entry).
+    # Only that one locale is built, not the whole SUPPORTED list (hundreds of
+    # MB). --no-archive form, so it lands as <libdir>/locale/C.utf8/.
+    "make localedata/install-files-C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
   ]
 }
 
@@ -372,6 +381,9 @@ test {
     # built into libc), so its presence under the pointed-at directory is what
     # makes the pointer worth having.
     "test -f \"{{prefix}}/lib/gconv/ISO8859-15.so\"",
+
+    # C.UTF-8 must be INSTALLED (since 2.35); gnu.org/sed's multibyte test needs it.
+    "test -f \"{{prefix}}/lib/locale/C.utf8/LC_CTYPE\"",
 
     # ⛔ AND THE TWO ASSERTIONS THAT WOULD CATCH THE AUTO-DETECTIONS COMING
     # BACK. If a future edit drops `--with-gd=no`, memusagestat reappears and
