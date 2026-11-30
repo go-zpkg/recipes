@@ -287,7 +287,19 @@ build {
     # :552-577 build-one-locale runs the freshly built localedef for one entry).
     # Only that one locale is built, not the whole SUPPORTED list (hundreds of
     # MB). --no-archive form, so it lands as <libdir>/locale/C.utf8/.
-    "make localedata/install-files-C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    #
+    # ⛔ Seed pass 1o (job log :26049-26058): `make localedata/install-files-
+    # C.UTF-8/UTF-8` failed with "localedata/install-files-C.UTF-8: No such file
+    # or directory". The top Makefile:963-964 rule `localedata/%` runs
+    # `$(MAKE) -C $(@D) $(@F)`, and the locale name contains a slash, so $(@D)
+    # became `localedata/install-files-C.UTF-8` and $(@F) `UTF-8`. The target
+    # that does exist is `install-locale-files` (localedata/Makefile:545, which
+    # depends on install-files-<each of $(SUPPORTED-LOCALES)>, :535); asking
+    # for it through the top-level rule keeps the slash out of the target, and
+    # a command-line SUPPORTED-LOCALES (passed to the sub-make through
+    # MAKEFLAGS) overrides the `include SUPPORTED` list (:532). The prefix is
+    # the same install_root `make install` used (:568 --prefix=$(install_root)).
+    "make localedata/install-locale-files SUPPORTED-LOCALES=C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
   ]
 }
 
