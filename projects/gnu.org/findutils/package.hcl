@@ -246,21 +246,23 @@ test {
     # assertion itself is unchanged.
     {
       run = <<EOT
-rc=0
-locate zzz-no-such-name > t/loc.out 2>&1 || rc=$?
-# Seed pass 1m (log :90853): locate printed NOTHING at all, not even the usual
-# "No such file" — so it neither failed on a missing database nor printed one.
-# On failure the exit status, the database `locate -S` reports, LOCATE_PATH and
-# the prefix's var/ are shown, which is what separates "a database exists here"
-# from "locate was built with another default path".
-grep -q 'var/locatedb' t/loc.out || {
-  echo "locate printed, expected var/locatedb (exit $rc):" >&2
-  cat t/loc.out >&2
-  echo "prefix is {{prefix}}; LOCATE_PATH=\"$${LOCATE_PATH:-}\"" >&2
-  locate -S >&2 || true
-  ls -laR "{{prefix}}/var" >&2 || true
+# Seed pass 1n (log :11915-11920): <prefix>/var is EMPTY, LOCATE_PATH is unset
+# and `locate` prints nothing: no database is ever built at install time, so
+# expecting a message about var/locatedb tested nothing. What is real is the
+# pair of programs: updatedb must build a database over a small tree, and locate
+# must read it with -d and find exactly what is in it. The compiled-in default
+# database path is asserted separately, from the binary.
+mkdir -p t/tree/sub
+: > t/tree/sub/needle-4f2a.txt
+: > t/tree/other.txt
+updatedb --localpaths="$PWD/t/tree" --output="$PWD/t/db" || { echo "updatedb failed" >&2; exit 1; }
+locate -d "$PWD/t/db" needle-4f2a > t/loc.out 2>&1 || { echo "locate -d failed:" >&2; cat t/loc.out >&2; exit 1; }
+grep -q 'sub/needle-4f2a.txt' t/loc.out || { echo "locate did not find the file updatedb indexed:" >&2; cat t/loc.out >&2; exit 1; }
+if locate -d "$PWD/t/db" zzz-no-such-name | grep -q .; then
+  echo "locate matched a name that is not in the database" >&2
   exit 1
-}
+fi
+grep -aq 'var/locatedb' "{{prefix}}/bin/locate" || { echo "locate has no compiled-in var/locatedb default" >&2; exit 1; }
 EOT
     },
 
