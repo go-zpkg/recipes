@@ -335,6 +335,9 @@ build {
       ARGS = [
         "-DCLANG_DEFAULT_CXX_STDLIB=libstdc++",
         "-DCLANG_DEFAULT_RTLIB=libgcc",
+        # Seed 1m: the asan link had no unwinder (_Unwind_Backtrace undefined).
+        # No libunwind is built here; libgcc_s is (gcc dep), so default to it.
+        "-DCLANG_DEFAULT_UNWINDLIB=libgcc",
         "-DCOMPILER_RT_INCLUDE_TESTS=OFF",
         "-DCOMPILER_RT_USE_LIBCXX=OFF",
         "-DCMAKE_C_COMPILER_TARGET=\"x86_64-unknown-linux-gnu\"",
@@ -496,6 +499,7 @@ EOT
     # for 23.1.6).
     ARGS = [
       "-fsanitize=address,undefined",
+      "--unwindlib=libgcc",
       "-Wl,-rpath,$ZPKG_DIR",
     ]
   }

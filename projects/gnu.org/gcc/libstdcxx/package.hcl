@@ -250,7 +250,14 @@ build {
     # in front because naming the variable replaces that default.
     "for v in CFLAGS CXXFLAGS LDFLAGS; do x=\"$${!v:-}\"; x=\"$${x//--rtlib=compiler-rt/}\"; x=\"$${x//--unwindlib=none/}\"; p=\"-g -O2 \"; [ \"$${v}\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$${p}$${x}\"; done",
     "../configure $ARGS",
-    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3",
+    # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
+    # run (the selftests at :162946-162950), then `configure-target-libgcc`
+    # dies at "checking for suffix of object files ... cannot compute suffix of
+    # object files: cannot compile". The cause is in libgcc's config.log, which the
+    # job log does not carry, so on failure print its section and the stage-1
+    # driver's own verbose compile of an empty file (which names the `as` and
+    # `cc1` it ran and the loader or assembler message).
+    "make --jobs {{ hw.concurrency }} all-target-libgcc all-target-libstdc++-v3 || { grep -n -B2 -A60 'checking for suffix of object files' x86_64-pc-linux-gnu/libgcc/config.log; ./gcc/xgcc -B\"$PWD/gcc/\" -v -c -xc /dev/null -o /dev/null; command -v as ld; exit 1; }",
     "make install-target-libgcc install-target-libstdc++-v3",
   ]
 }

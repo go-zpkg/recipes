@@ -260,8 +260,25 @@ build {
     # and harmless (the fields are only tested for non-zero). Only THAT warning
     # is demoted from an error, and it still prints; every other -Werror holds.
     "../configure $ARGS \"CFLAGS=-O2 -Wno-error=single-bit-bitfield-constant-conversion\"",
-    "make --jobs {{ hw.concurrency }}",
-    "make install",
+    #
+    # ⛔ Seed pass 1m (log :176412-176668): the PROGRAMS (io/pwd, zdump,
+    # iconv_prog, locale, ldconfig, sln, iconvconfig) failed to link with
+    # `clang: error: no such file or directory: 'crtbeginS.o'` / 'crtendS.o'
+    # while libc.so and libm.so linked fine. Makeconfig:739-740 (and :735-738 for
+    # the static pair) fetches the start/end objects of every PROGRAM with
+    #
+    #   +prectorS = `$(CC) $(sysdep-LDFLAGS) --print-file-name=crtbeginS.o`
+    #
+    # which is gcc's libgcc object. clang with --rtlib=compiler-rt finds neither
+    # of those names: its driver searches -B prefixes and its own file paths, never
+    # -L (the `-L …/gcc/…/16.2.0` on the command line is ignored by
+    # --print-file-name), and compiler-rt names the pair clang_rt.crtbegin.o and
+    # clang_rt.crtend.o (log :13805 lists the first, in the llvm resource
+    # directory, which --print-file-name does search). The variables are plain `=`
+    # assignments, so a make command-line value replaces them; the lookup stays
+    # the compiler's own, so no path is spelled here.
+    "make --jobs {{ hw.concurrency }} '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    "make install '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
   ]
 }
 

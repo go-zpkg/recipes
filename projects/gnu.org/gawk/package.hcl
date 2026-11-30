@@ -153,8 +153,18 @@ build {
   # config.log section is printed — the compiler line, its error and the
   # library search path — and the build goes on to the test, which still
   # refuses an artifact without MPFR.
+  #
+  # ⛔ CAUSE, from the section that diagnostic printed (seed pass 1m, log
+  # :96466-96470): the probe's compile line carries no -I for gmp or mpfr and the
+  # compiler stops at `conftest.c:123:10: fatal error: 'mpfr.h' file not found`.
+  # The staged libraries are found by the linker's search path, but nothing puts
+  # the headers of a staged package on the compiler's. m4/mpfr.m4:27-32 links
+  # `-lmpfr -lgmp` and includes <mpfr.h>, so the include and library directories
+  # of both are named here, from the declared dependencies, for configure and
+  # make alike (CPPFLAGS/LDFLAGS are configure's own variables). The diagnostic
+  # stays: it prints only when HAVE_MPFR is still missing.
   script = <<EOT
-./configure $ARGS
+CPPFLAGS="-I{{deps.gnu.org/gmp.prefix}}/include -I{{deps.gnu.org/mpfr.prefix}}/include" LDFLAGS="-L{{deps.gnu.org/gmp.prefix}}/lib -L{{deps.gnu.org/mpfr.prefix}}/lib" ./configure $ARGS
 if ! grep -q '^#define HAVE_MPFR 1' config.h; then
   grep -n -B3 -A45 'checking whether mpfr via' config.log || true
 fi
