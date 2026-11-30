@@ -133,6 +133,11 @@ distributable {
     # built. Added because the `--check-newest-pinned` step was red on it, which
     # blocked go-zpkg/recipes#385 (unrelated to its change).
     "2.7.12" = "4a9de7f658d6e6c07cc6d309a6bb99395db0d1980a03ff05255126c070142c99"
+
+    # 2.7.13: 1905645 bytes, recorded 2026-11-30 with `zpkb sourcepin --version
+    # 2.7.13`. The release signature was NOT verified for this pin; pinned, not
+    # built. Added because the `--check-newest-pinned` step was red on it.
+    "2.7.13" = "f4bf0b01ab663e38051c66b84418138ed6b8b1f84262d655703f710cc0bfa549"
   }
 
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED", a
