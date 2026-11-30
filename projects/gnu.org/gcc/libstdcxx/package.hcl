@@ -259,7 +259,18 @@ build {
     # every other word, all -W*/-f* warning and diagnostics switches included, is
     # dropped. A flag a recipe depends on that is not in the list is the one to
     # add here, by name.
-    "for v in CFLAGS CXXFLAGS LDFLAGS; do keep=; take=; for w in $${!v:-}; do if [ -n \"$take\" ]; then keep=\"$keep $w\"; take=; continue; fi; case \"$w\" in -isystem|-idirafter|-iquote|-include) keep=\"$keep $w\"; take=1;; --sysroot=*|-isystem*|-idirafter*|-iquote*|-I*|-B*|-L*|-l*|-D*|-U*|-Wl,*|-fPIC|-fpic|-fPIE|-fpie|-g|-g[0-9]|-O|-O[0-9sgz]|-m64|-march=*|-mtune=*|-pipe) keep=\"$keep $w\";; esac; done; p=\"-g -O2\"; [ \"$v\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$p$keep\"; done",
+    #
+    # ⛔ Seed pass 1o (log :69790, the libsupc++ compile line) found two defects
+    # in that allow-list: it KEPT `-isystem …/libcxx.llvm.org/…/include/c++/v1`
+    # (libstdc++ then compiled against libc++'s <__math/abs.h>: `std::abs
+    # conflicts with a previous declaration`), and a bare `-B` followed by
+    # `-L…` kept the `-B` without an argument, so `-B` swallowed the `-L`. Now a
+    # flag that takes a separate argument is paired with it (a word that begins
+    # with `-` is no argument and the flag is dropped), anything naming
+    # libcxx.llvm.org or `-stdlib=` is dropped, and the result is CHECKED:
+    # configure does not run if *_FOR_TARGET still carries one of those. The
+    # filter was run on the actual 1o flag string.
+    "for v in CFLAGS CXXFLAGS LDFLAGS; do keep=; take=; for w in $${!v:-}; do if [ -n \"$take\" ]; then t=$take; take=; case \"$w\" in -*) ;; *) case \"$w\" in *libcxx.llvm.org*) ;; *) keep=\"$keep $t $w\";; esac; continue;; esac; fi; case \"$w\" in *libcxx.llvm.org*|-stdlib=*) ;; -isystem|-idirafter|-iquote|-include|-B|-L|-I) take=$w;; --sysroot=*|-isystem*|-idirafter*|-iquote*|-I*|-B*|-L*|-l*|-D*|-U*|-Wl,*|-fPIC|-fpic|-fPIE|-fpie|-g|-g[0-9]|-O|-O[0-9sgz]|-m64|-march=*|-mtune=*|-pipe) keep=\"$keep $w\";; esac; done; p=\"-g -O2\"; [ \"$v\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$p$keep\"; tv=\"$${v}_FOR_TARGET\"; case \" $${!tv} \" in *libcxx.llvm.org*|*-stdlib=*|*\" -B -\"*|*\" -isystem -\"*|*\" -L -\"*|*\" -I -\"*) echo \"$tv carries a libc++ flag or a flag without its argument: $${!tv}\" >&2; exit 1;; esac; done",
     "../configure $ARGS",
     # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
     # run (the selftests at :162946-162950), then `configure-target-libgcc`
