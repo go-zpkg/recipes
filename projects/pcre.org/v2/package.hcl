@@ -274,13 +274,17 @@ grep -q "^  Just-in-time compiler support$" cfg.txt || {
 EOT
     },
 
+    # Seed pass 1n (log :8331): the heredoc is NOT unescaped by HCL, so the
+    # `\\w` that used to be written here reached pcre2grep as a literal double
+    # backslash (an escaped backslash followed by `w+k`) and matched nothing.
+    # One backslash is what pcre2grep must receive.
     # ⛔ IT HAS TO MATCH AND IT HAS TO REFUSE. A pattern that matches everything
     # also "matches", so the negative case is asserted beside the positive one.
     {
       run = <<EOT
 printf 'the quick brown fox\n' > subject.txt
-"{{prefix}}/bin/pcre2grep" 'qu\\w+k' subject.txt > /dev/null
-if "{{prefix}}/bin/pcre2grep" 'zzz\\d+' subject.txt > /dev/null 2>&1; then
+"{{prefix}}/bin/pcre2grep" 'qu\w+k' subject.txt > /dev/null
+if "{{prefix}}/bin/pcre2grep" 'zzz\d+' subject.txt > /dev/null 2>&1; then
   echo "pcre2grep matched a pattern that is not there" >&2
   exit 1
 fi
@@ -294,8 +298,8 @@ EOT
     {
       run = <<EOT
 printf 'héllo\n' > utf.txt
-"{{prefix}}/bin/pcre2grep" -u '\\p{L}+' utf.txt > /dev/null || {
-  echo "\\p{L} did not match — the build lost Unicode property support" >&2
+"{{prefix}}/bin/pcre2grep" -u '\p{L}+' utf.txt > /dev/null || {
+  echo "\p{L} did not match — the build lost Unicode property support" >&2
   exit 1
 }
 EOT
