@@ -98,6 +98,10 @@ versions {
   strip  = "/^llvmorg-/"
   ignore = [
     "/-/",
+    # 23.1.7 is a TAG with no GitHub release yet (2026-12-01: `releases/tags/
+    # llvmorg-23.1.7` is 404, and so is the .src.tar.xz asset), so there is no
+    # signed tarball to pin. Remove this line and pin it once the release exists.
+    "/^23\\.1\\.7$/",
   ]
 }
 

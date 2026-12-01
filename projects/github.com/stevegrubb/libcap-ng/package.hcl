@@ -45,6 +45,9 @@ distributable {
 
   sha256 = {
     "0.9.6" = "399040138e0ca62fa2bcabd63da9af4431a246ef7a654561a0ca3cb00010a539"
+    # 1.0: 279467 bytes, recorded 2026-12-01 with `zpkb sourcepin --version 1.0`
+    # (one fetch; generated tag archive, no signature or digest published).
+    "1.0"   = "c6d1d1bff16023846300bf73b6b06339a1c0753a9c0557500bc3d71e7764f865"
   }
 }
 

@@ -58,6 +58,11 @@ distributable {
     # 2.11.2` (one fetch; generated tag archive, nothing published to compare
     # it with). The shards below were not re-read against 2.11.2.
     "2.11.2" = "9e0ad4d09001acb7021aa2c550f1859574b543cb298771eac8e24a1e29eabe2a"
+
+    # 2.12.0: 1804727 bytes, recorded 2026-12-01 with `zpkb sourcepin --version
+    # 2.12.0` (one fetch; generated tag archive, nothing published to compare
+    # it with). The shards below were not re-read against 2.12.0.
+    "2.12.0" = "2cf7a350d7acc0403cfe6775591ede641d62b238dc558554333990f6b4ebdb45"
   }
 }
 
