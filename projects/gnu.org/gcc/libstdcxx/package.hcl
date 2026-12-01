@@ -292,7 +292,13 @@ build {
     # the preprocessor probe does not read), so glibc's headers are invisible and
     # configure downgrades to generic. Hand the preprocessor the same sysroot /
     # include / -D flags the target compiler gets.
-    "export CPPFLAGS=\"$${CFLAGS_FOR_TARGET#-g -O2}\"",
+    #
+    # ⛔ Seed pass 1u (run 46657050863) showed CPPFLAGS did NOT reach the probe:
+    # still `checking for C locale to use... generic` (log :69451). CPATH is read
+    # by every xgcc preprocessing, whatever the probe's own command line, and we
+    # already own it above, so the `-isystem` directories of the target flags
+    # (glibc's, which holds features.h, and the kernel headers') go there.
+    "for w in $${CFLAGS_FOR_TARGET}; do case \"$w\" in -isystem) p=1;; *) if [ -n \"$${p:-}\" ]; then export CPATH=\"$${CPATH:+$CPATH:}$w\"; fi; p=;; esac; done",
     "../configure $ARGS",
     # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
     # run (the selftests at :162946-162950), then `configure-target-libgcc`
