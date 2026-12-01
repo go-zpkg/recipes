@@ -30,6 +30,12 @@ license = "Apache-2.0"
 # Release tags are v-prefixed (v2.11.1).
 versions {
   github = "cloudamqp/lavinmq"
+  ignore = [
+    # 2.12.0's shard.lock locks lz4 at 7683d53a, but `sources` below fetches
+    # 0015e74e (the 2.11.x lock), so building 2.12.0 would use the wrong shard.
+    # Re-read shard.lock, update `sources`, then pin 2.12.0 and drop this line.
+    "/^v?2\\.12\\.0$/",
+  ]
 }
 
 # The libraries the binaries link: gc, event and pcre2 (the Crystal runtime,
