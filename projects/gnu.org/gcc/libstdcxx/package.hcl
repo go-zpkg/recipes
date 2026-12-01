@@ -237,6 +237,20 @@ build {
   script = [
     "mkdir -p build",
     "cd build",
+    # ⛔ Seed pass 1s (log :69979-70048, run 46612941684): libsupc++ died with
+    # `unwind-cxx.h:92:3: error: '_Unwind_Ptr' does not name a type` and
+    # `libgcc/unwind-pe.h:100:8`. The toolchain env carries CPATH, and CPATH
+    # directories are searched BEFORE the compiler's own include directory, so
+    # `#include <unwind.h>` found the LLVM one (the libcxx.llvm.org / llvm.org
+    # include dirs, which ship libunwind's unwind.h) instead of the unwind.h
+    # that gcc generates from libgcc/unwind-generic.h. LLVM libunwind's
+    # include/unwind.h never defines `_Unwind_Ptr` (libgcc/unwind-generic.h:52-54
+    # does, as a mode(__pointer__) typedef; only clang's lib/Headers/unwind.h
+    # has a uintptr_t one). GCC's runtime must be built against GCC's unwinder
+    # header, so drop from CPATH every directory of the LLVM runtime and of any
+    # other installed gcc/libstdcxx (their headers would shadow the tree being
+    # built); the gmp/mpfr/mpc/zlib/zstd directories stay.
+    "np=; IFS=:; for d in $${CPATH:-}; do case \"$d\" in *libcxx.llvm.org*|*/llvm.org/*|*/gnu.org/gcc/*) ;; *) np=\"$np:$d\";; esac; done; unset IFS; export CPATH=\"$${np#:}\"",
     # ⛔ Seed pass 1l (log :163046-163048): libgcc's configure ran the stage-1
     # `xgcc` with `--rtlib=compiler-rt` and `--unwindlib=none` and it answered
     # `xgcc: error: unrecognized command-line option`. Those are the HOST
