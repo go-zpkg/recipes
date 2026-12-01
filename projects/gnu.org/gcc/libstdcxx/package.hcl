@@ -237,6 +237,20 @@ build {
   script = [
     "mkdir -p build",
     "cd build",
+    # ⛔ Seed pass 1s (log :69979-70048, run 46612941684): libsupc++ died with
+    # `unwind-cxx.h:92:3: error: '_Unwind_Ptr' does not name a type` and
+    # `libgcc/unwind-pe.h:100:8`. The toolchain env carries CPATH, and CPATH
+    # directories are searched BEFORE the compiler's own include directory, so
+    # `#include <unwind.h>` found the LLVM one (the libcxx.llvm.org / llvm.org
+    # include dirs, which ship libunwind's unwind.h) instead of the unwind.h
+    # that gcc generates from libgcc/unwind-generic.h. LLVM libunwind's
+    # include/unwind.h never defines `_Unwind_Ptr` (libgcc/unwind-generic.h:52-54
+    # does, as a mode(__pointer__) typedef; only clang's lib/Headers/unwind.h
+    # has a uintptr_t one). GCC's runtime must be built against GCC's unwinder
+    # header, so drop from CPATH every directory of the LLVM runtime and of any
+    # other installed gcc/libstdcxx (their headers would shadow the tree being
+    # built); the gmp/mpfr/mpc/zlib/zstd directories stay.
+    "np=; IFS=:; for d in $${CPATH:-}; do case \"$d\" in *libcxx.llvm.org*|*/llvm.org/*|*/gnu.org/gcc/*) ;; *) np=\"$np:$d\";; esac; done; unset IFS; export CPATH=\"$${np#:}\"",
     # ⛔ Seed pass 1l (log :163046-163048): libgcc's configure ran the stage-1
     # `xgcc` with `--rtlib=compiler-rt` and `--unwindlib=none` and it answered
     # `xgcc: error: unrecognized command-line option`. Those are the HOST
@@ -271,6 +285,20 @@ build {
     # configure does not run if *_FOR_TARGET still carries one of those. The
     # filter was run on the actual 1o flag string.
     "for v in CFLAGS CXXFLAGS LDFLAGS; do keep=; take=; for w in $${!v:-}; do if [ -n \"$take\" ]; then t=$take; take=; case \"$w\" in -*) ;; *) case \"$w\" in *libcxx.llvm.org*) ;; *) keep=\"$keep $t $w\";; esac; continue;; esac; fi; case \"$w\" in *libcxx.llvm.org*|-stdlib=*) ;; -isystem|-idirafter|-iquote|-include|-B|-L|-I) take=$w;; --sysroot=*|-isystem*|-idirafter*|-iquote*|-I*|-B*|-L*|-l*|-D*|-U*|-Wl,*|-fPIC|-fpic|-fPIE|-fpie|-g|-g[0-9]|-O|-O[0-9sgz]|-m64|-march=*|-mtune=*|-pipe) keep=\"$keep $w\";; esac; done; p=\"-g -O2\"; [ \"$v\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$p$keep\"; tv=\"$${v}_FOR_TARGET\"; case \" $${!tv} \" in *libcxx.llvm.org*|*-stdlib=*|*\" -B -\"*|*\" -isystem -\"*|*\" -L -\"*|*\" -I -\"*) echo \"$tv carries a libc++ flag or a flag without its argument: $${!tv}\" >&2; exit 1;; esac; done",
+    # ⛔ Seed pass 1t (run 46626229954): with the unwind.h fix the build links and
+    # installs, but the test finds the GENERIC locale model: libstdc++'s
+    # acinclude.m4:2824-2830 probe runs `$CPP $CPPFLAGS` on <features.h>, and
+    # CPPFLAGS is empty here (the sysroot and -isystem paths live in CFLAGS, which
+    # the preprocessor probe does not read), so glibc's headers are invisible and
+    # configure downgrades to generic. Hand the preprocessor the same sysroot /
+    # include / -D flags the target compiler gets.
+    #
+    # ⛔ Seed pass 1u (run 46657050863) showed CPPFLAGS did NOT reach the probe:
+    # still `checking for C locale to use... generic` (log :69451). CPATH is read
+    # by every xgcc preprocessing, whatever the probe's own command line, and we
+    # already own it above, so the `-isystem` directories of the target flags
+    # (glibc's, which holds features.h, and the kernel headers') go there.
+    "for w in $${CFLAGS_FOR_TARGET}; do case \"$w\" in -isystem) p=1;; *) if [ -n \"$${p:-}\" ]; then export CPATH=\"$${CPATH:+$CPATH:}$w\"; fi; p=;; esac; done",
     "../configure $ARGS",
     # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
     # run (the selftests at :162946-162950), then `configure-target-libgcc`
