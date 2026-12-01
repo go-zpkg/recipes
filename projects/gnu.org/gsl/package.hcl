@@ -34,6 +34,11 @@ distributable {
   # host, which is continuity, not an independent attestation.
   sha256 = {
     "2.8" = "6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190"
+    # 2.9 (9749406 bytes): `zpkb sourcepin --sig auto` — valid signature by
+    # 954F65899BD846A1FF4B45E595AB2E66D6E71E7D (Patrick Alken, ed25519 key
+    # created 2026-11-09, a new key in ftp.gnu.org's gnu-keyring.gpg), signed
+    # 2026-12-01; no keyserver asked. Signature: gsl-2.9.tar.gz.sig.
+    "2.9" = "9af74cd9f2dde82f36eb9bab12b6c56e408f2f635f56e0b117cb29ba6dd1b31e"
   }
 }
 

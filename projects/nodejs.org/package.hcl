@@ -50,6 +50,11 @@ distributable {
   # node-v26.13.1.tar.xz.
   sha256 = {
     "26.13.1" = "a7f6204ff63b6a2cd274d48903285abb86ed53a99070e532d4c2fd787457d9e6"
+    # 26.14.0 (63487460 bytes, `zpkb sourcepin --version 26.14.0`): line 24 of
+    # v26.14.0/SHASUMS256.txt.asc, whose clear signature gpg verified as good
+    # from the same key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 (signed
+    # 2026-12-01), the key file taken from nodejs/release-keys.
+    "26.14.0" = "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
   }
 }
 
