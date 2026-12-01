@@ -121,6 +121,11 @@ distributable {
     # built. Added because main's `--check-newest-pinned` step was red on it.
     "2.7.9"  = "eda7d158abe845c49956554488a0749a637891124824a77ab16dadbe0ce58eb7"
 
+    # 2.7.14: 1906604 bytes, `zpkb sourcepin --version 2.7.14`; equals line 1 of
+    # the release's SHA256SUMS. The release signature was NOT verified for this
+    # pin; pinned, not built.
+    "2.7.14" = "54dac3d7ae3852a0eb863e28beb14d7e9125b53c830dd4d60b1e5b42c62d9acc"
+
     # 2.7.11: 1900518 bytes, recorded 2026-11-27 with `zpkb sourcepin --sig auto
     # --key flex-release-key.asc --fingerprint "56D6 64C7 0CC2 364C F516 4914
     # B7DF E8BB 6C24 1FED"`: signed by the primary above, 2026-11-27T10:57:02Z,
