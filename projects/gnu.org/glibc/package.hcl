@@ -181,6 +181,25 @@ build {
   # number typed here instead would be a minimum-kernel policy this fleet has
   # never stated.
   env = {
+    # ⛔⛔ glibc LINKS WITH ITS OWN FLAGS ONLY. zpkb's linux preamble exports
+    # LDFLAGS = `-Wl,-rpath,/zpkg --dynamic-linker=<this very prefix's loader>
+    # -Wl,-rpath,<libcxx>/lib … -Wl,--disable-new-dtags …` (wrapper.go, glibcLD)
+    # so that every OTHER package finds its glibc. glibc's own Makeconfig adds
+    # $(LDFLAGS) to the link of ld.so (elf/Makefile:1652 via LDFLAGS-rtld) and of
+    # every program, and the rtld is the one object that may carry NO rpath:
+    # elf/get-dynamic-info.h:133-134, in the bootstrap (rtld) build,
+    #   assert (info[DT_RUNPATH] == NULL);
+    #   assert (info[DT_RPATH] == NULL);
+    # Seed pass 1s (job log :1710, :12190, :26193): ld.so linked with the
+    # injected -Wl,-rpath ... --disable-new-dtags (DT_RPATH), so the freshly built
+    # localedef died with `Inconsistency detected by ld.so: get-dynamic-info.h:
+    # 134: Assertion info[DT_RPATH] == NULL failed!` and ldconfig segfaulted.
+    # A recipe's env is emitted after that preamble and replaces the variable
+    # whole (an empty value is quoted correctly since zpkb#264), so clearing it
+    # leaves glibc's own `-Wl,-dynamic-linker=$(rtlddir)/...` (Makeconfig:581-585)
+    # as the only loader choice. $CC still carries sysroot, rtlib and lld.
+    LDFLAGS = ""
+
     ARGS = [
       "--prefix={{prefix}}",
 
@@ -393,6 +412,33 @@ test {
     # built into libc), so its presence under the pointed-at directory is what
     # makes the pointer worth having.
     "test -f \"{{prefix}}/lib/gconv/ISO8859-15.so\"",
+
+    # ⛔ THE LOADER MUST CARRY NO RPATH/RUNPATH and the programs must name OUR
+    # loader (elf/get-dynamic-info.h:133-134). Printed in the log; asserted when
+    # readelf is on PATH. localedef is run, not merely inspected: it dies at
+    # startup if ld.so is the broken one.
+    {
+      run = <<EOT
+P="{{prefix}}"
+for f in "$P"/lib/ld-linux-*.so.* "$P"/lib/libc.so.6 "$P"/bin/localedef "$P"/sbin/ldconfig; do
+  test -e "$f" || continue
+  echo "== $f"
+  if command -v readelf >/dev/null 2>&1; then
+    readelf -d "$f" | grep -E 'RPATH|RUNPATH' || true
+    readelf -l "$f" | grep -E 'interpreter' || true
+    if readelf -d "$f" | grep -q -E 'RPATH|RUNPATH'; then
+      echo "glibc: $f carries an RPATH/RUNPATH" >&2
+      exit 1
+    fi
+    if readelf -l "$f" | grep -E 'interpreter' | grep -q -E '/opt/|\+brewing|\+builddir'; then
+      echo "glibc: $f names a foreign interpreter" >&2
+      exit 1
+    fi
+  fi
+done
+"$P/bin/localedef" --version
+EOT
+    },
 
     # C.UTF-8 must be INSTALLED (since 2.35); gnu.org/sed's multibyte test needs it.
     "test -f \"{{prefix}}/lib/locale/C.utf8/LC_CTYPE\"",
