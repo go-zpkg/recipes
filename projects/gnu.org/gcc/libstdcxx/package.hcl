@@ -285,6 +285,14 @@ build {
     # configure does not run if *_FOR_TARGET still carries one of those. The
     # filter was run on the actual 1o flag string.
     "for v in CFLAGS CXXFLAGS LDFLAGS; do keep=; take=; for w in $${!v:-}; do if [ -n \"$take\" ]; then t=$take; take=; case \"$w\" in -*) ;; *) case \"$w\" in *libcxx.llvm.org*) ;; *) keep=\"$keep $t $w\";; esac; continue;; esac; fi; case \"$w\" in *libcxx.llvm.org*|-stdlib=*) ;; -isystem|-idirafter|-iquote|-include|-B|-L|-I) take=$w;; --sysroot=*|-isystem*|-idirafter*|-iquote*|-I*|-B*|-L*|-l*|-D*|-U*|-Wl,*|-fPIC|-fpic|-fPIE|-fpie|-g|-g[0-9]|-O|-O[0-9sgz]|-m64|-march=*|-mtune=*|-pipe) keep=\"$keep $w\";; esac; done; p=\"-g -O2\"; [ \"$v\" = LDFLAGS ] && p=; export \"$${v}_FOR_TARGET=$p$keep\"; tv=\"$${v}_FOR_TARGET\"; case \" $${!tv} \" in *libcxx.llvm.org*|*-stdlib=*|*\" -B -\"*|*\" -isystem -\"*|*\" -L -\"*|*\" -I -\"*) echo \"$tv carries a libc++ flag or a flag without its argument: $${!tv}\" >&2; exit 1;; esac; done",
+    # ⛔ Seed pass 1t (run 46626229954): with the unwind.h fix the build links and
+    # installs, but the test finds the GENERIC locale model: libstdc++'s
+    # acinclude.m4:2824-2830 probe runs `$CPP $CPPFLAGS` on <features.h>, and
+    # CPPFLAGS is empty here (the sysroot and -isystem paths live in CFLAGS, which
+    # the preprocessor probe does not read), so glibc's headers are invisible and
+    # configure downgrades to generic. Hand the preprocessor the same sysroot /
+    # include / -D flags the target compiler gets.
+    "export CPPFLAGS=\"$${CFLAGS_FOR_TARGET#-g -O2}\"",
     "../configure $ARGS",
     # ⛔ Seed pass 1m (log :162954-162973): the stage-1 cc1 and cc1plus link and
     # run (the selftests at :162946-162950), then `configure-target-libgcc`
