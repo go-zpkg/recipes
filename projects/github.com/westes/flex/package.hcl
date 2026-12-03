@@ -40,6 +40,9 @@ license = "BSD-3-Clause"
 versions {
   github = "westes/flex"
 
+  # (Written at 2.6.15, when it was the newest; since then see the 2.7 hold
+  # below, and 2.6.17 is the newest resolved.)
+  #
   # ⚠ MEASURED A/B, because an `ignore` whose effect you cannot show is just
   # decoration. Without it and with it, the same SIXTEEN versions come back,
   # newest 2.6.15: the `v2.6.5-rc1` and `nightlies` tags that

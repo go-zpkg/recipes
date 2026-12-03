@@ -184,8 +184,11 @@ configure.ac rather than kept (libnl and net-tools dropped, libcap-ng added).
   signature     openvpn-2.7.9.tar.gz.asc, gpg: Good signature, subkey
                 33DA8C9EAE0EAE8C73172C10822F6DF096D04874 of primary
                 F554A3687412CFFEBDEFE0A312F5F7B42F2B01E7
-  key source    keys.openpgp.org by fingerprint (a keyserver: no keyed pin is
-                recorded, and the project prints no fingerprint)
+  key source    keys.openpgp.org by fingerprint when 2.7.9 was checked (a
+                keyserver: no keyed pin is recorded). CORRECTED 2026-12-03: the
+                project does print the fingerprint
+                (openvpn.net/community-docs/sig/) and serves the key file
+                (swupdate.openvpn.net), see the note in `distributable`.
 
 ⛔ THE BUILD AND THE TEST BLOCK WERE NOT RUN IN THIS SESSION. Stated rather than
 implied. Two readings are unexercised: that every `--enable-X`/`--disable-X`
