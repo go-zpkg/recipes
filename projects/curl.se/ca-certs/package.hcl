@@ -54,7 +54,12 @@ versions {
 }
 
 distributable {
-  url     = "https://curl.se/ca/cacert-2026-11-05.pem"
+  # 2026-12-03: moved from cacert-2026-11-05.pem. The bundle is replaced, never
+  # extended, so the URL names the newest file and the map holds its one pin;
+  # the 2026.11.05 pin (427c0642…) is dropped with the bytes it described.
+  # Witness: https://curl.se/ca/cacert-2026-12-03.pem.sha256 (e356a521…) equals
+  # the digest `zpkb sourcepin` computed from the download (189475 bytes).
+  url     = "https://curl.se/ca/cacert-2026-12-03.pem"
   extract = false
 
   # 200116 bytes, 118 certificates. Recorded with
@@ -87,7 +92,7 @@ distributable {
   # constraints are thus not brought along"), which is a property of the
   # conversion and is not repaired here.
   sha256 = {
-    "2026.11.05" = "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285"
+    "2026.12.03" = "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
   }
 }
 
@@ -98,7 +103,7 @@ build {
   # CARGO_HTTP_CAINFO.
   script = [
     "mkdir -p \"{{prefix}}/ssl\"",
-    "cp cacert-2026-11-05.pem \"{{prefix}}/ssl/cert.pem\"",
+    "cp cacert-2026-12-03.pem\"{{prefix}}/ssl/cert.pem\"",
     "chmod 0644 \"{{prefix}}/ssl/cert.pem\"",
   ]
 }
