@@ -39,6 +39,11 @@ distributable {
   # Checked when the digest was recorded, not at every build.
   sha256 = {
     "1.61" = "7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93"
+
+    # 1.62: 1144881 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 1.62` (single fetch). The release also ships a .sig; it was NOT verified
+    # here, unlike 1.61 (see provenance.note).
+    "1.62" = "d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7"
   }
 }
 

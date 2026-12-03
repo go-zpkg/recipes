@@ -54,6 +54,11 @@ distributable {
     # 8.4.0`. The registry's dist.shasum / signatures were NOT checked for this
     # pin; single fetch from one host.
     "8.4.0" = "db2e7150615e404440c73407bf5d01764e572beeb71367c9ff96d97b84578953"
+
+    # 8.4.1: 640683 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 8.4.1`; the registry's dist.shasum / signatures were NOT checked; single
+    # fetch from one host.
+    "8.4.1" = "1a7ff4fa1510ecd20b79749ec72566ff2f3e2f83c2c139235f6861ab139be430"
   }
 }
 

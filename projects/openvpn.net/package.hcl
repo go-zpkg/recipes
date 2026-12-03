@@ -61,6 +61,11 @@ distributable {
   # sha256, and the gpg result is a witness, not a proof of who signed.
   sha256 = {
     "2.7.9" = "c42a6ed892ddfe2d6e3317a5040f19bec5827564affb2fe3f2b3904a94daacb1"
+
+    # 2.7.10: 2137076 bytes, recorded 2026-12-03 with `zpkb sourcepin
+    # --version 2.7.10` (release asset, single fetch). The release also ships a
+    # .asc; it was NOT verified here, unlike 2.7.9 (see provenance.note).
+    "2.7.10" = "0584613ade97a5ab67bf3e7b99feaaf6a70d50f8a2600a66cc32ed2458d64d63"
   }
 }
 

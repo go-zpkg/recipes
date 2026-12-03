@@ -59,6 +59,10 @@ distributable {
     # 1.148.0: 91114726 bytes, recorded 2026-11-27 with `zpkb sourcepin
     # --version 1.148.0` (GitHub's tag archive, no signature; single fetch).
     "1.148.0" = "6dce37185f4be39d8e217e43f4008212cad38d069e1920d079194c8090f78b45"
+
+    # 1.149.0: 92414465 bytes, recorded 2026-12-03 with `zpkb sourcepin
+    # --version 1.149.0` (GitHub's tag archive, no signature; single fetch).
+    "1.149.0" = "68688ec02f219a7be9e1ba6fc89d1f5892f8cc04df5be716aec6d0116dbf4e02"
   }
 }
 

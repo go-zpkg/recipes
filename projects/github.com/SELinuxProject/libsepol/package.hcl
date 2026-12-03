@@ -36,6 +36,13 @@ versions {
   # Tags of the one SELinuxProject/selinux repository are `3.11`; the
   # libsepol and libselinux assets share the version.
   github = "SELinuxProject/selinux"
+
+  # 3.12 is held back, not pinned: its release tag is `v3.12` (3.11 and the rc
+  # tags have no `v`) while the asset is still libsepol-3.12.tar.gz, so the
+  # url below 404s for it. Moving to {{version.tag}} and pinning 3.12 needs the
+  # signed .asc verified (the 3.11 signing key expired 2026-11-04), a separate
+  # change. Not in the seed closure.
+  ignore = ["/^v?3\\.12/"]
 }
 
 distributable {

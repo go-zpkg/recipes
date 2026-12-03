@@ -143,6 +143,11 @@ distributable {
     # 2.7.13`. The release signature was NOT verified for this pin; pinned, not
     # built. Added because the `--check-newest-pinned` step was red on it.
     "2.7.13" = "f4bf0b01ab663e38051c66b84418138ed6b8b1f84262d655703f710cc0bfa549"
+
+    # 2.7.15: 1908305 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 2.7.15`. The release signature was NOT verified for this pin; pinned, not
+    # built. Added because the `--check-newest-pinned` step was red on it.
+    "2.7.15" = "662a46fe197e40ce32b88ee562f06e407237b6c45c3b8650008c3d0326be3aa3"
   }
 
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED", a
