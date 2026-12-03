@@ -213,9 +213,11 @@ messages, which is a degradation and not a failure. Setting TEXTDOMAINDIR
 through `runtime.env` is the candidate fix and is NOT applied here, because
 whether gettext honours it for this binary has not been verified.
 
-Not acted on either: xz publishes a detached .sig beside every tarball, and
-this format has no field for it. Worth having — but note that it would not have
-caught CVE-2024-3094, since those tarballs were signed by the person who
-introduced the backdoor.
+xz publishes a detached .sig beside every tarball. The recipe format has no
+field for it, but `zpkb sourcepin --sig auto --key … --fingerprint …` checks it
+at pin time (it verified 5.8.5 in the audit of go-zpkg/recipes#413: signer
+3690C240CE51B4670D30AD1C38EE757D69184620, key from tukaani.org). A signature is
+necessary, not sufficient: it would not have caught CVE-2024-3094, since those
+tarballs were signed by the person who introduced the backdoor.
 EOT
 }

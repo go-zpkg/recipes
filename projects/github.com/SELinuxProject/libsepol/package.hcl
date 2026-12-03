@@ -41,8 +41,12 @@ versions {
   # tags have no `v`) while the asset is still libsepol-3.12.tar.gz, so the
   # url below 404s for it. Moving to {{version.tag}} and pinning 3.12 needs the
   # signed .asc verified (the 3.11 signing key expired 2026-11-04), a separate
-  # change. Not in the seed closure.
-  ignore = ["/^v?3\\.12/"]
+  # change. Not in the seed closure. Tracked in go-zpkg/recipes#414.
+  #
+  # ANCHORED to exactly 3.12 (audit of #413, F6): the earlier `/^v?3\.12/` also
+  # hid 3.12.1 and every later 3.12.x, so a security point release would have
+  # been skipped silently.
+  ignore = ["/^v?3\\.12$/"]
 }
 
 distributable {

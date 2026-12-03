@@ -54,17 +54,21 @@ distributable {
   #     subkey (33DA 8C9E AE0E AE8C 7317 2C10 822F 6DF0 96D0 4874) of the
   #     primary key F554 A368 7412 CFFE BDEF E0A3 12F5 F7B4 2F2B 01E7.
   #
-  # ⚠ THE KEY CAME FROM keys.openpgp.org BY FINGERPRINT, and the project prints
-  # no fingerprint on any page read here, so the key's identity rests on that
-  # keyserver. Fleet rules forbid a keyserver as a `zpkb sourcepin` key source,
-  # so the signature is NOT recorded as a keyed pin: the pin below is a plain
-  # sha256, and the gpg result is a witness, not a proof of who signed.
+  # ⚠ CORRECTED 2026-12-03 (audit of go-zpkg/recipes#413, F6). This used to say
+  # the key came from a keyserver and the project prints no fingerprint. Both
+  # are stale: https://openvpn.net/community-docs/sig/ PRINTS the fingerprint
+  # F554A3687412CFFEBDEFE0A312F5F7B42F2B01E7, and
+  # https://swupdate.openvpn.net/community/keys/security.key.asc serves the key
+  # file (not GitHub). The audit verified the 2.7.10 .asc against that key
+  # (signed 2026-12-02T16:32:26Z). The pins below are still plain sha256 and are
+  # NOT re-recorded as keyed pins by this change: the signature is a witness
+  # that was checked, not something `sourcepin` recorded.
   sha256 = {
     "2.7.9" = "c42a6ed892ddfe2d6e3317a5040f19bec5827564affb2fe3f2b3904a94daacb1"
 
     # 2.7.10: 2137076 bytes, recorded 2026-12-03 with `zpkb sourcepin
-    # --version 2.7.10` (release asset, single fetch). The release also ships a
-    # .asc; it was NOT verified here, unlike 2.7.9 (see provenance.note).
+    # --version 2.7.10` (release asset, single fetch; no --sig at pin time). The
+    # release's .asc was verified afterwards by the #413 audit (see above).
     "2.7.10" = "0584613ade97a5ab67bf3e7b99feaaf6a70d50f8a2600a66cc32ed2458d64d63"
   }
 }
@@ -180,8 +184,11 @@ configure.ac rather than kept (libnl and net-tools dropped, libcap-ng added).
   signature     openvpn-2.7.9.tar.gz.asc, gpg: Good signature, subkey
                 33DA8C9EAE0EAE8C73172C10822F6DF096D04874 of primary
                 F554A3687412CFFEBDEFE0A312F5F7B42F2B01E7
-  key source    keys.openpgp.org by fingerprint (a keyserver: no keyed pin is
-                recorded, and the project prints no fingerprint)
+  key source    keys.openpgp.org by fingerprint when 2.7.9 was checked (a
+                keyserver: no keyed pin is recorded). CORRECTED 2026-12-03: the
+                project does print the fingerprint
+                (openvpn.net/community-docs/sig/) and serves the key file
+                (swupdate.openvpn.net), see the note in `distributable`.
 
 ⛔ THE BUILD AND THE TEST BLOCK WERE NOT RUN IN THIS SESSION. Stated rather than
 implied. Two readings are unexercised: that every `--enable-X`/`--disable-X`
