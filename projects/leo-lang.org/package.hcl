@@ -45,6 +45,10 @@ distributable {
   # second, independent fetch: curl on the same URL, shasum -a 256.
   sha256 = {
     "4.4.6" = "f5446c81b843c18c45a018c1a2970e4cf049078ce2e8a297232ab999a1e65535"
+
+    # 4.5.0: 2808015 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 4.5.0` (GitHub's tag archive, single fetch, no signature check).
+    "4.5.0" = "44c74f63d34431598fdb838818f492d03113becbb056302d9db70c6829d2c275"
   }
 }
 

@@ -43,6 +43,10 @@ versions {
   # Tags of the one SELinuxProject/selinux repository are `3.11`; the
   # libsepol and libselinux assets share the version.
   github = "SELinuxProject/selinux"
+
+  # 3.12 is held back, not pinned: see libsepol/package.hcl (tag `v3.12`
+  # against the url's `{{version.raw}}` directory; signature not yet verified).
+  ignore = ["/^v?3\\.12/"]
 }
 
 dependencies = {
