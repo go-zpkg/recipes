@@ -47,7 +47,20 @@ versions {
   # a semver prerelease and the second because `nightlies` is not a version at
   # all. It is kept as a STATED intent for the next prerelease rather than as a
   # fix for a present problem, following lz4.org's `ignore` in this tree.
-  ignore = ["/rc/"]
+  #
+  # ⛔ HELD BELOW 2.7 (audit of go-zpkg/recipes#413, finding F1). The build, the
+  # darwin measurement and the test block were run at 2.6.15 only, and nine
+  # consumers ask for `"github.com/westes/flex" = "*"` (libsepol, heimdal, libnl,
+  # libapparmor, kernel.org/linux, libpq, postgresql.org, libpcap, unbound.net).
+  # 2.7.x changes generated-scanner behaviour (NEWS: 2.7.0 refuses a FlexLexer.h
+  # without a version stamp; 2.7.2 moves -Cf/-CF tables from 7-bit to 8-bit;
+  # 2.7.3 and 2.7.8 rename yyguts_t / yy_buffer_state, undone in 2.7.4 and
+  # 2.7.11; 2.7.9 cannot generate `<<EOF>> |`; 2.7.13/2.7.14 fix -D and -CF
+  # scanners that did not compile): sixteen releases in fifteen days, each
+  # fixing the previous one's regression. Upstream still ships 2.6.17. Moving to
+  # 2.7 is a decision taken with a factory build of the nine consumers, not a
+  # side effect of `*`. The 2.7.x pins below are kept as history.
+  ignore = ["/rc/", "/^v?2\\.7\\./"]
 }
 
 distributable {
@@ -144,10 +157,18 @@ distributable {
     # built. Added because the `--check-newest-pinned` step was red on it.
     "2.7.13" = "f4bf0b01ab663e38051c66b84418138ed6b8b1f84262d655703f710cc0bfa549"
 
-    # 2.7.15: 1908305 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
-    # 2.7.15`. The release signature was NOT verified for this pin; pinned, not
-    # built. Added because the `--check-newest-pinned` step was red on it.
-    "2.7.15" = "662a46fe197e40ce32b88ee562f06e407237b6c45c3b8650008c3d0326be3aa3"
+    # 2.6.17: 1848291 bytes, recorded 2026-12-03 with `zpkb sourcepin --sig auto
+    # --key flex-release-key.asc --fingerprint "56D6 64C7 0CC2 364C F516 4914
+    # B7DF E8BB 6C24 1FED" --key-source https://flexlexer.org/downloads/`:
+    # signed by the primary above, 2026-11-18T11:37:59Z, VERIFIED (key file =
+    # v2.6.17's flex-release-key.asc, byte-identical to v2.7.15's). The newest
+    # release of the 2.6 line, which `versions.ignore` holds flex at. Not built
+    # here: the measured build above is 2.6.15, same line.
+    "2.6.17" = "03380904da4c3e8125b0f745ad2f18091a8674ea9b28b2425f397515f4649a35"
+
+    # 2.7.15 was pinned here by go-zpkg/recipes#413 and DROPPED when flex was
+    # capped below 2.7 (see `versions.ignore`): it was never signature-checked
+    # by that PR and never built.
   }
 
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED", a

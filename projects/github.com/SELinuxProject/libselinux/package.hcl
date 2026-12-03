@@ -46,7 +46,9 @@ versions {
 
   # 3.12 is held back, not pinned: see libsepol/package.hcl (tag `v3.12`
   # against the url's `{{version.raw}}` directory; signature not yet verified).
-  ignore = ["/^v?3\\.12/"]
+  # Tracked in go-zpkg/recipes#414. Anchored to exactly 3.12 so 3.12.1 and later
+  # point releases are not hidden (audit of #413, F6).
+  ignore = ["/^v?3\\.12$/"]
 }
 
 dependencies = {
