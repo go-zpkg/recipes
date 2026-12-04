@@ -169,18 +169,13 @@ EOT
 }
 
 test {
-  fixture = <<EOT
-package main
-
-import (
-	"fmt"
-	"runtime"
-)
-
-func main() {
-	fmt.Println("Hello World", runtime.Version())
-}
-EOT
+  # ⛔ NO TRAILING NEWLINE IN THE STRING, ON PURPOSE. zpkb writes the fixture
+  # with `cat <<EOF > $FIXTURE` + contents + a newline (buildscript.go:411-416
+  # wrapFixture), and an HCL heredoc already ends in one, so main.go came out
+  # with a blank last line and `gofmt -l .` listed it — the diff in seed pass
+  # 1l (log :201199-201208) is exactly that line. The gofmt gate is unchanged;
+  # the fixture is now what gofmt wants.
+  fixture = "package main\n\nimport (\n\t\"fmt\"\n\t\"runtime\"\n)\n\nfunc main() {\n\tfmt.Println(\"Hello World\", runtime.Version())\n}"
 
   script = [
     {
@@ -224,8 +219,20 @@ CGO_ENABLED=0 "$G" build -trimpath -o hello .
 test "$(./hello)" = "$OUT" || { echo "static hello printed '$(./hello)', go run printed '$OUT'" >&2; exit 1; }
 
 # gofmt is the one this release ships: it accepts what the compiler accepts.
+# Seed pass 1k (log :139667): `gofmt -l .` listed main.go and the cause was not
+# visible, because only the bare listing was printed.
+#
+# ⛔ THE GATE STAYS: `gofmt -l .` listing ANY file fails this test, as it did
+# before pass 1k. Only the diagnostics were added: the diff of every listed
+# file is printed, so the next pass shows what gofmt wanted changed.
 "{{prefix}}/bin/gofmt" -l . > fmt.txt
-if [ -s fmt.txt ]; then echo "gofmt -l lists:" >&2; cat fmt.txt >&2; exit 1; fi
+if [ -s fmt.txt ]; then
+  echo "gofmt -l lists:" >&2
+  cat fmt.txt >&2
+  "{{prefix}}/bin/gofmt" -d . >&2 || true
+  exit 1
+fi
+"$G" vet . || { echo "go vet rejected the program" >&2; exit 1; }
 EOT
     },
   ]

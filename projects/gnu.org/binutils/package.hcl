@@ -222,10 +222,24 @@ build {
   # entered them with no Makefile: `No rule to make target 'install'`
   # (log :73770-73791). The `$(LLVM_CONFIG): command not found` line at :73757
   # is the clang-plugin probe answering "no"; it did not stop configure.
+  # ⛔⛔ MAKEINFO=true ON THE MAKE LINES, AND NOT texinfo (seed pass 1j, log
+  # :82869). The paragraph above assumes no makeinfo is on PATH; the seed
+  # builder now stages one (gnu.org/texinfo is a base-toolchain member), so
+  # `bfd/doc/bfd.info` — which is NOT in the tarball — is rebuilt, and the
+  # staged texinfo, built against perl 5.42, died with "Perl API version v5.42.0
+  # of reader_element/TreeElementXS.c does not match v5.44.0". Whether this
+  # artifact carries a rebuilt .info must not depend on which texinfo the
+  # builder happens to have, nor on its perl: this recipe documents that it
+  # needs no texinfo. A command-line variable overrides the Makefile's
+  # `MAKEINFO = ${SHELL} .../missing makeinfo` in every recursive make (GNU make
+  # manual, "Overriding Variables" and "Options/Recursion"), where setting it for
+  # configure would be undone by configure.ac:3963-3974's `--version` probe.
+  # automake's install-info-am skips an .info that was not built, so nothing
+  # fails; the shipped .info files stay, as before.
   script = <<EOT
 ./configure $ARGS
-make --jobs {{ hw.concurrency }}
-make install
+make MAKEINFO=true --jobs {{ hw.concurrency }}
+make MAKEINFO=true install
 EOT
 }
 

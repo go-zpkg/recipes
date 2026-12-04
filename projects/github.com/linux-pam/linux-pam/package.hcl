@@ -73,6 +73,9 @@ distributable {
   # `shasum -a 256` of the same file.
   sha256 = {
     "1.7.3" = "2ce4765fd49df6693771ef2941f81e33d8ee14b94a81a5c7b369aa3b137b85a5"
+    # 1.7.4: 531920 bytes, `zpkb sourcepin --sig auto` verified against the
+    # same primary key 7BECFE3A…DDE1, signed 2026-12-01T16:53:47Z.
+    "1.7.4" = "c343f85891c6fbdd039599612a63144a4c6ebc1b74cad7cfd1e49315d67c0ab2"
   }
 }
 

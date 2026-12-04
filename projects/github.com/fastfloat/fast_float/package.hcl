@@ -25,6 +25,9 @@ distributable {
   # gave the same digest.
   sha256 = {
     "8.4.0" = "0bf4277827259720028bbef6c11d400f07482608bea5952b289baaef6af141a4"
+    # 9.0.0: 182349 bytes, `zpkb sourcepin`; the archive URL and
+    # codeload.github.com gave the same digest.
+    "9.0.0" = "cfba46a91942ccf9261a442f3e07b7b3e08f59cf50cbcaeff2c442732f2441d7"
   }
 }
 

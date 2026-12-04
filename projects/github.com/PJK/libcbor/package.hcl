@@ -26,6 +26,10 @@ distributable {
   # its own, a minute apart: the two agree byte for byte.
   sha256 = {
     "0.15.0" = "c94145d3c22e67cff9a3325dc036b4545a49a42231553995be4947d52cf2ef57"
+
+    # 0.15.1: 397456 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 0.15.1` (GitHub's tag archive, single fetch, no signature check).
+    "0.15.1" = "c91d9ecbb5c85a019a0529350e5fc6c9b93375f39ae16b337059ca4fa520bc53"
   }
 }
 

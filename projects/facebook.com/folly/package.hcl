@@ -48,6 +48,10 @@ distributable {
     # --version 2026.11.23.00` (one fetch; generated tag archive, pinned not
     # built; the other six stack members are still at 2026.10.26.00).
     "2026.11.23.00" = "44946e05dbeb6cf1d74ff590c76586e87de54fdf7e045388341b5755af8edb0b"
+
+    # 2026.11.30.00: 5940066 bytes, recorded 2026-11-30 with `zpkb sourcepin
+    # --version 2026.11.30.00` (generated tag archive, pinned not built).
+    "2026.11.30.00" = "38b3f75741595be23eb136e88bd888ada29efa860c94927e1b3d43514b9706f3"
   }
 }
 

@@ -181,6 +181,25 @@ build {
   # number typed here instead would be a minimum-kernel policy this fleet has
   # never stated.
   env = {
+    # ⛔⛔ glibc LINKS WITH ITS OWN FLAGS ONLY. zpkb's linux preamble exports
+    # LDFLAGS = `-Wl,-rpath,/zpkg --dynamic-linker=<this very prefix's loader>
+    # -Wl,-rpath,<libcxx>/lib … -Wl,--disable-new-dtags …` (wrapper.go, glibcLD)
+    # so that every OTHER package finds its glibc. glibc's own Makeconfig adds
+    # $(LDFLAGS) to the link of ld.so (elf/Makefile:1652 via LDFLAGS-rtld) and of
+    # every program, and the rtld is the one object that may carry NO rpath:
+    # elf/get-dynamic-info.h:133-134, in the bootstrap (rtld) build,
+    #   assert (info[DT_RUNPATH] == NULL);
+    #   assert (info[DT_RPATH] == NULL);
+    # Seed pass 1s (job log :1710, :12190, :26193): ld.so linked with the
+    # injected -Wl,-rpath ... --disable-new-dtags (DT_RPATH), so the freshly built
+    # localedef died with `Inconsistency detected by ld.so: get-dynamic-info.h:
+    # 134: Assertion info[DT_RPATH] == NULL failed!` and ldconfig segfaulted.
+    # A recipe's env is emitted after that preamble and replaces the variable
+    # whole (an empty value is quoted correctly since zpkb#264), so clearing it
+    # leaves glibc's own `-Wl,-dynamic-linker=$(rtlddir)/...` (Makeconfig:581-585)
+    # as the only loader choice. $CC still carries sysroot, rtlib and lld.
+    LDFLAGS = ""
+
     ARGS = [
       "--prefix={{prefix}}",
 
@@ -227,6 +246,16 @@ build {
       # and overriding it is a performance decision this recipe has not
       # measured.
       "--disable-profile",
+
+      # ⛔ OPTIMISATION IS REQUIRED, NOT A CHOICE. Seed pass 1j (log :161065):
+      # `include/libc-symbols.h:77: error: "glibc cannot be compiled without
+      # optimization"` while make built csu/gcc-macros.h.in — the build
+      # environment's CFLAGS carried no -O. include/libc-symbols.h:77 is the
+      # check; glibc's INSTALL (its note on CFLAGS) says that when CFLAGS is set
+      # it must include optimisation (-O2), the default being `-g -O2`.
+      # A configure argument overrides the environment's value. -g is left out on
+      # purpose: debug info is not shipped here. The CFLAGS argument itself is in
+      # `script`, because it is two words and ARGS is expanded unquoted.
     ]
   }
 
@@ -241,9 +270,55 @@ build {
   working-directory = "build"
 
   script = [
-    "../configure $ARGS",
-    "make --jobs {{ hw.concurrency }}",
-    "make install",
+    # ⛔ Seed pass 1l (log :172604-172612): clang's -Werror stopped elf/tunconf.c
+    # at :338, :340 and :346 with `-Wsingle-bit-bitfield-constant-conversion`
+    # ("implicit truncation from 'int' to a one-bit wide bit-field changes value
+    # from 1 to -1"): glibc declares the members as signed one-bit fields and
+    # assigns 1. configure.ac:557-566 accepts clang >= 18 (see the head of this
+    # file), so the compiler is supported and the diagnostic is clang-specific
+    # and harmless (the fields are only tested for non-zero). Only THAT warning
+    # is demoted from an error, and it still prints; every other -Werror holds.
+    "../configure $ARGS \"CFLAGS=-O2 -Wno-error=single-bit-bitfield-constant-conversion\"",
+    #
+    # ⛔ Seed pass 1m (log :176412-176668): the PROGRAMS (io/pwd, zdump,
+    # iconv_prog, locale, ldconfig, sln, iconvconfig) failed to link with
+    # `clang: error: no such file or directory: 'crtbeginS.o'` / 'crtendS.o'
+    # while libc.so and libm.so linked fine. Makeconfig:739-740 (and :735-738 for
+    # the static pair) fetches the start/end objects of every PROGRAM with
+    #
+    #   +prectorS = `$(CC) $(sysdep-LDFLAGS) --print-file-name=crtbeginS.o`
+    #
+    # which is gcc's libgcc object. clang with --rtlib=compiler-rt finds neither
+    # of those names: its driver searches -B prefixes and its own file paths, never
+    # -L (the `-L …/gcc/…/16.2.0` on the command line is ignored by
+    # --print-file-name), and compiler-rt names the pair clang_rt.crtbegin.o and
+    # clang_rt.crtend.o (log :13805 lists the first, in the llvm resource
+    # directory, which --print-file-name does search). The variables are plain `=`
+    # assignments, so a make command-line value replaces them; the lookup stays
+    # the compiler's own, so no path is spelled here.
+    "make --jobs {{ hw.concurrency }} '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    "make install '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    # ⛔ Seed pass 1n (log :23152-26048): `make install` ran localedef's INSTALL
+    # but compiled no locale, so the package carried no C.UTF-8, and gnu.org/sed's
+    # multibyte assertion (`LC_ALL=C.UTF-8`) failed with `locale -a` listing only
+    # C and POSIX. Since glibc 2.35 C.UTF-8 is a real locale that has to be
+    # installed (localedata/SUPPORTED lists C.UTF-8/UTF-8; localedata/Makefile
+    # :552-577 build-one-locale runs the freshly built localedef for one entry).
+    # Only that one locale is built, not the whole SUPPORTED list (hundreds of
+    # MB). --no-archive form, so it lands as <libdir>/locale/C.utf8/.
+    #
+    # ⛔ Seed pass 1o (job log :26049-26058): `make localedata/install-files-
+    # C.UTF-8/UTF-8` failed with "localedata/install-files-C.UTF-8: No such file
+    # or directory". The top Makefile:963-964 rule `localedata/%` runs
+    # `$(MAKE) -C $(@D) $(@F)`, and the locale name contains a slash, so $(@D)
+    # became `localedata/install-files-C.UTF-8` and $(@F) `UTF-8`. The target
+    # that does exist is `install-locale-files` (localedata/Makefile:545, which
+    # depends on install-files-<each of $(SUPPORTED-LOCALES)>, :535); asking
+    # for it through the top-level rule keeps the slash out of the target, and
+    # a command-line SUPPORTED-LOCALES (passed to the sub-make through
+    # MAKEFLAGS) overrides the `include SUPPORTED` list (:532). The prefix is
+    # the same install_root `make install` used (:568 --prefix=$(install_root)).
+    "make localedata/install-locale-files SUPPORTED-LOCALES=C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
   ]
 }
 
@@ -337,6 +412,36 @@ test {
     # built into libc), so its presence under the pointed-at directory is what
     # makes the pointer worth having.
     "test -f \"{{prefix}}/lib/gconv/ISO8859-15.so\"",
+
+    # ⛔ THE LOADER MUST CARRY NO RPATH/RUNPATH and the programs must name OUR
+    # loader (elf/get-dynamic-info.h:133-134). Printed in the log; asserted when
+    # readelf is on PATH. localedef is run, not merely inspected: it dies at
+    # startup if ld.so is the broken one.
+    {
+      run = <<EOT
+P="{{prefix}}"
+for f in "$P"/lib/ld-linux-*.so.* "$P"/lib/libc.so.6 "$P"/bin/localedef "$P"/sbin/ldconfig; do
+  test -e "$f" || continue
+  echo "== $f"
+  if command -v readelf >/dev/null 2>&1; then
+    readelf -d "$f" | grep -E 'RPATH|RUNPATH' || true
+    readelf -l "$f" | grep -E 'interpreter' || true
+    if readelf -d "$f" | grep -q -E 'RPATH|RUNPATH'; then
+      echo "glibc: $f carries an RPATH/RUNPATH" >&2
+      exit 1
+    fi
+    if readelf -l "$f" | grep -E 'interpreter' | grep -q -E '/opt/|\+brewing|\+builddir'; then
+      echo "glibc: $f names a foreign interpreter" >&2
+      exit 1
+    fi
+  fi
+done
+"$P/bin/localedef" --version
+EOT
+    },
+
+    # C.UTF-8 must be INSTALLED (since 2.35); gnu.org/sed's multibyte test needs it.
+    "test -f \"{{prefix}}/lib/locale/C.utf8/LC_CTYPE\"",
 
     # ⛔ AND THE TWO ASSERTIONS THAT WOULD CATCH THE AUTO-DETECTIONS COMING
     # BACK. If a future edit drops `--with-gd=no`, memusagestat reappears and

@@ -240,8 +240,31 @@ test {
     # no LOCATE_PATH reports that path missing (locate.c:1786-1789) and that is
     # the honest answer. `--localstatedir=/var` would make it work by reaching
     # into the HOST, which is the trade this recipe declines.
-    "locate zzz-no-such-name > t/loc.out 2>&1 || true",
-    "grep -q 'var/locatedb' t/loc.out",
+    #
+    # Seed pass 1l (findutils 4.11.0) failed this assertion with no output to
+    # say what locate printed instead, so the failure now shows it. The
+    # assertion itself is unchanged.
+    {
+      run = <<EOT
+# Seed pass 1n (log :11915-11920): <prefix>/var is EMPTY, LOCATE_PATH is unset
+# and `locate` prints nothing: no database is ever built at install time, so
+# expecting a message about var/locatedb tested nothing. What is real is the
+# pair of programs: updatedb must build a database over a small tree, and locate
+# must read it with -d and find exactly what is in it. The compiled-in default
+# database path is asserted separately, from the binary.
+mkdir -p t/tree/sub
+: > t/tree/sub/needle-4f2a.txt
+: > t/tree/other.txt
+updatedb --localpaths="$PWD/t/tree" --output="$PWD/t/db" || { echo "updatedb failed" >&2; exit 1; }
+locate -d "$PWD/t/db" needle-4f2a > t/loc.out 2>&1 || { echo "locate -d failed:" >&2; cat t/loc.out >&2; exit 1; }
+grep -q 'sub/needle-4f2a.txt' t/loc.out || { echo "locate did not find the file updatedb indexed:" >&2; cat t/loc.out >&2; exit 1; }
+if locate -d "$PWD/t/db" zzz-no-such-name | grep -q .; then
+  echo "locate matched a name that is not in the database" >&2
+  exit 1
+fi
+grep -aq 'var/locatedb' "{{prefix}}/bin/locate" || { echo "locate has no compiled-in var/locatedb default" >&2; exit 1; }
+EOT
+    },
 
     # ⛔⛔ THE ASSERTION FOR --without-selinux, read off the artifact: a linked
     # library is a NEEDED entry, a literal string in the ELF dynamic section, so

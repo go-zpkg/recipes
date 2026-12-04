@@ -39,6 +39,14 @@ distributable {
   # Checked when the digest was recorded, not at every build.
   sha256 = {
     "1.61" = "7a85413f2bc354f4f8aa832b718af122e48965e9e0eb9012ee659c13c6385c93"
+
+    # 1.62: 1144881 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 1.62 --sig auto --key signature_key.asc --fingerprint 6DAA6E64…3ADA
+    # --key-source https://gnupg.org/signature_key.html`: the detached .sig
+    # (libgpg-error-1.62.tar.bz2.sig, signed 2026-11-30T13:03:59Z) verified
+    # against the same key file and signer (Werner Koch, dist signing 2020) as
+    # 1.61 above, no keyserver.
+    "1.62" = "d83366a8b18ed79fcd8225bf5711bf7091edde40728b6a490b8ad0a7c012efd7"
   }
 }
 

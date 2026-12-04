@@ -69,6 +69,13 @@ distributable {
   # for this package.
   sha256 = {
     "5.8.4" = "0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9"
+
+    # 5.8.5: 3086994 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 5.8.5`. Two hosts agree on the digest: the GitHub release asset used by
+    # the url above and the SourceForge mirror
+    # (downloads.sourceforge.net/project/lzmautils/xz-5.8.5.tar.gz). The
+    # release's .sig was NOT verified here.
+    "5.8.5" = "7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789"
   }
 }
 
@@ -206,9 +213,11 @@ messages, which is a degradation and not a failure. Setting TEXTDOMAINDIR
 through `runtime.env` is the candidate fix and is NOT applied here, because
 whether gettext honours it for this binary has not been verified.
 
-Not acted on either: xz publishes a detached .sig beside every tarball, and
-this format has no field for it. Worth having — but note that it would not have
-caught CVE-2024-3094, since those tarballs were signed by the person who
-introduced the backdoor.
+xz publishes a detached .sig beside every tarball. The recipe format has no
+field for it, but `zpkb sourcepin --sig auto --key … --fingerprint …` checks it
+at pin time (it verified 5.8.5 in the audit of go-zpkg/recipes#413: signer
+3690C240CE51B4670D30AD1C38EE757D69184620, key from tukaani.org). A signature is
+necessary, not sufficient: it would not have caught CVE-2024-3094, since those
+tarballs were signed by the person who introduced the backdoor.
 EOT
 }

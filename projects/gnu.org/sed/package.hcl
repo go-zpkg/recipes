@@ -187,7 +187,27 @@ test {
     # must match the whole of é, so the result is the two surrounding letters.
     # A sed built with --disable-i18n would leave a stray byte here and pass
     # every assertion above.
-    "test \"$(printf 'aéb' | sed 's/./X/2')\" = aXb",
+    #
+    # ⛔ Seed pass 1k (log :136829-136831): `sed (GNU sed) 4.10` printed and then
+    # the test exited 1 with no message. The only assertion here that depends on
+    # the LOCALE is this one, and the runner exports LANG=en_US.UTF-8 with no such
+    # locale installed (every perl in the same log prints `Setting locale failed`
+    # and `Falling back to the standard locale ("C")`), so sed ran in the C locale
+    # where é is two single-byte characters and `s/./X/2` yields a stray byte.
+    # The assertion names C.UTF-8 instead of inheriting whatever the host
+    # exported.
+    #
+    # ⛔ Seed pass 1l (log :176793) PROVED the locale is the cause and corrected
+    # the sentence this comment used to carry, "C.UTF-8 is built into glibc":
+    # it is not — glibc 2.35 added C.UTF-8 as a locale that must be INSTALLED
+    # (and perl's Configure in the same log says `you don't have a C.UTF-8
+    # locale`). sed printed `a X \251 b`: é (c3 a9) cut after its first byte,
+    # i.e. it ran bytewise because setlocale(C.UTF-8) failed. The runtime glibc
+    # of the test sandbox carries no locale data, so the assertion stays red
+    # until the glibc package installs C.UTF-8 (gnu.org/glibc recipe, not this
+    # one); it is NOT weakened here. A failure now also prints what the
+    # sandbox's glibc offers.
+    "out=\"$(printf 'aéb' | LC_ALL=C.UTF-8 sed 's/./X/2')\"; test \"$out\" = aXb || { echo \"multibyte sed produced: $(printf %s \"$out\" | od -c | head -n 3)\" >&2; echo \"locale -a: $(locale -a 2>&1 | head -n 10)\" >&2; exit 1; }",
   ]
 }
 

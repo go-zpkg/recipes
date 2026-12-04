@@ -58,6 +58,10 @@ distributable {
   # provenance.note for why this is a cross-check and not a signature.
   sha256 = {
     "4.2.1" = "42876d195ee2ded19e5f72d7664096eee314928aa36ad346719ba5b25818fc84"
+
+    # 4.2.2: 789359 bytes, recorded 2026-12-03 with `zpkb sourcepin --version
+    # 4.2.2` (GitHub tag archive, no signature; single fetch).
+    "4.2.2" = "b9bd1f374fb9c1413a0f2e8638d7dfb1e4287963ad60edacabcd5dc084248554"
   }
 }
 

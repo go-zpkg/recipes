@@ -46,7 +46,8 @@ license = "MPL-2.0"
 # the dots, so it cannot be spelled back into the URL: the URL below names the
 # file and the digest map names the version, and any other version is REFUSED by
 # the fail-closed map rather than resolved to the wrong bytes. A new bundle is
-# one new line here and a new key, written by `zpkb sourcepin`.
+# a new URL and a new key (replacing the old one: the bundle is replaced, never
+# extended), written by `zpkb sourcepin`.
 versions {
   url   = "https://curl.se/docs/caextract.html"
   match = "/cacert-\\d{4}-\\d{2}-\\d{2}\\.pem/"
@@ -54,40 +55,43 @@ versions {
 }
 
 distributable {
-  url     = "https://curl.se/ca/cacert-2026-11-05.pem"
+  # 2026-12-03: moved from cacert-2026-11-05.pem. The bundle is replaced, never
+  # extended, so the URL names the newest file and the map holds its one pin;
+  # the 2026.11.05 pin (427c0642…) is dropped with the bytes it described.
+  # Witness: https://curl.se/ca/cacert-2026-12-03.pem.sha256 (e356a521…) equals
+  # the digest `zpkb sourcepin` computed from the download (189475 bytes).
+  url     = "https://curl.se/ca/cacert-2026-12-03.pem"
   extract = false
 
-  # 200116 bytes, 118 certificates. Recorded with
+  # 189475 bytes, 113 certificates. Recorded with
   #
-  #   zpkb sourcepin --version 2026.11.05 https://curl.se/ca/cacert-2026-11-05.pem
+  #   zpkb sourcepin --version 2026.12.03 https://curl.se/ca/cacert-2026-12-03.pem
   #
   # ⛔ NOT SIGNED, SO THERE IS NO SIGNER TO NAME. https://curl.se/ca/ has no
-  # .asc for the bundle (cacert-2026-11-05.pem.asc answers 404, measured
-  # 2026-11-20), and https://curl.se/docs/verify.html says nothing about the
+  # .asc for the bundle (cacert-2026-11-05.pem.asc answered 404, measured
+  # 2026-11-20; not re-measured for 2026-12-03), and
+  # https://curl.se/docs/verify.html says nothing about the
   # bundle (a search of it for "cacert", "pem" and "ca bundle" found none). Daniel
   # Stenberg's key, recorded in projects/curl.se/package.hcl, signs curl's
   # release archives and is not claimed here. What curl.se publishes is a digest:
-  # https://curl.se/ca/cacert-2026-11-05.pem.sha256, which is
-  # 427c0642… for this file.
+  # https://curl.se/ca/cacert-2026-12-03.pem.sha256, which is
+  # e356a521… for this file.
   #
-  # ⭐ THREE FETCHES AGREE, and two of them are independent of curl.se's
-  # answer about itself:
-  #   - the builder's own fetcher (`zpkb sourcepin`), 427c0642…;
-  #   - `curl` and `shasum -a 256` on a second, separate download, 427c0642…;
-  #   - the Internet Archive's copy of the same URL
-  #     (web.archive.org/web/2026id_/https://curl.se/ca/cacert-2026-11-05.pem),
-  #     a different host and a different publisher, 427c0642… — and
-  #     the .sha256 file above says the same.
+  # TWO FETCHES AGREE (2026-12-03):
+  #   - the builder's own fetcher (`zpkb sourcepin`), e356a521…;
+  #   - the .sha256 file curl.se publishes beside the bundle, e356a521…
+  #     (a second `curl` + `shasum -a 256` download gave the same).
+  # The Internet Archive cross-check made for 2026.11.05 was NOT repeated.
   # ⚠ THE HONEST LIMIT: no signature, so nothing says WHO made these bytes
-  # beyond "what curl.se serves over TLS", and the Archive copy shows the file
-  # was the same when it was captured, not that it was right. A digest pins the
+  # beyond "what curl.se serves over TLS", and both witnesses are curl.se
+  # itself. A digest pins the
   # bytes; whether Mozilla's store is what you want to trust is a policy question
   # this recipe does not answer. caextract.html also says the bundle carries NO
   # NAME CONSTRAINTS ("Several of those CAs have constraints in Firefox … those
   # constraints are thus not brought along"), which is a property of the
   # conversion and is not repaired here.
   sha256 = {
-    "2026.11.05" = "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285"
+    "2026.12.03" = "e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12"
   }
 }
 
@@ -98,7 +102,7 @@ build {
   # CARGO_HTTP_CAINFO.
   script = [
     "mkdir -p \"{{prefix}}/ssl\"",
-    "cp cacert-2026-11-05.pem \"{{prefix}}/ssl/cert.pem\"",
+    "cp cacert-2026-12-03.pem \"{{prefix}}/ssl/cert.pem\"",
     "chmod 0644 \"{{prefix}}/ssl/cert.pem\"",
   ]
 }
@@ -125,7 +129,7 @@ test {
     # PEM block as X.509 and stops with an error on one that is not, and its
     # `Total found` has to equal the number of BEGIN lines — a bundle truncated
     # mid-certificate, or an HTML error page saved as .pem, fails one of the two.
-    # 118 at 2026.11.05; the floor is a sanity bound, not a pin, because the
+    # 113 at 2026.12.03 (118 at 2026.11.05); the floor is a sanity bound, not a pin, because the
     # next conversion changes the count (caextract.html: 145, 144, 148 … 118).
     {
       run = <<EOT
@@ -161,8 +165,8 @@ EOT
 provenance {
   read = [
     "https://curl.se/docs/caextract.html",              # the dated-revision table (10 entries), "we only make a new conversion if there is a change", the MPL 2.0 licence, the missing name constraints, the "Automated downloads" statement
-    "https://curl.se/ca/cacert-2026-11-05.pem",         # lines 1-13 of the header: "Certificate data from Mozilla as of: Thu Nov  5 04:12:01 2026 GMT" and the certdata.txt it was extracted from; 118 BEGIN CERTIFICATE blocks, 200116 bytes
-    "https://curl.se/ca/cacert-2026-11-05.pem.sha256",  # 427c0642… for cacert-2026-11-05.pem
+    "https://curl.se/ca/cacert-2026-12-03.pem",         # header: "Certificate data from Mozilla as of: Thu Dec  3 04:12:02 2026 GMT"; 113 BEGIN CERTIFICATE blocks, 189475 bytes
+    "https://curl.se/ca/cacert-2026-12-03.pem.sha256",  # e356a521… for cacert-2026-12-03.pem
     "https://curl.se/docs/verify.html",                 # searched for the bundle: it covers release archives only
   ]
 
@@ -178,9 +182,11 @@ provenance {
 `distributable` and there is no build script that fetches anything.
 
 ⛔ NOT SIGNED. The bundle has a digest (.sha256) published by the same host and
-no signature, so the chain is: the digest curl.se publishes, the builder's own
-fetch, a second download hashed locally, and the Internet Archive's copy — all
-four 427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285. That is
+no signature, so the chain is: the digest curl.se publishes and the builder's
+own fetch (plus a second download hashed locally), all
+e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12 for
+2026.12.03 (the 2026.11.05 pin, 427c0642…, additionally had an Internet
+Archive copy and is dropped with its bytes). That is
 more than the pantry's `curl -k` had (nothing), and less than a signature: no
 key of Daniel Stenberg's is claimed to cover it.
 
@@ -188,8 +194,9 @@ The version is the date of curl.se's dated file; see `versions` for why and for
 the one limit it carries (the URL names the file, the digest map names the
 version).
 
-⚠ NOT BUILT by the factory. Measured with a local OpenSSL 4.1.0: the test's
-three commands against the real file — 118 BEGIN lines, `Total found: 118`, the
+⚠ NOT BUILT by the factory. Measured for 2026.11.05 with a local OpenSSL 4.1.0
+(not repeated for 2026.12.03): the test's three commands against the real
+file — 118 BEGIN lines, `Total found: 118`, the
 first root verifying with SSL_CERT_FILE set and failing with it pointing at a
 missing file.
 EOT

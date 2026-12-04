@@ -102,9 +102,18 @@ distributable {
 # (#147) both state a distributable and a build. They are here because
 # pcre2grep is linked against them, and only because the two switches below ask
 # for it.
+#
+# ⛔ bzip2's FLOOR IS 1.0.8, the only version sourceware.org/bzip2 pins (its
+# `sha256` table). Seed pass 1j (log :161428-161437): `^1` also accepted a
+# bzip2 v1.0.7 prefix (hvbqvpr4…, on LIBRARY_PATH at :161307, absent from
+# CPATH at :161314 — it has no include/), so configure's `checking for
+# bzlib.h... no` / `checking for libbz2... yes` and then
+# `** Cannot --enable-pcre2grep-libbz2 because bzlib.h was not found`
+# (configure:18430-18453 exit 1). The bzip2 BUILT in the same pass is 1.0.8 and
+# ships include/bzlib.h (its own test, `test -f include/bzlib.h`).
 dependencies = {
   "zlib.net"             = "^1"
-  "sourceware.org/bzip2" = "^1"
+  "sourceware.org/bzip2" = "^1.0.8"
 }
 
 build {
@@ -113,6 +122,17 @@ build {
   }
 
   env = {
+    # ⛔ Seed pass 1k (log :135135 CPATH, :135271 `checking for bzlib.h... no`,
+    # :135280): the build's CPATH carried zlib's include/ but NOT bzip2's, while
+    # LIBRARY_PATH still reached a libbz2 (`checking for libbz2... yes`), so the
+    # header probe failed although the dependency is declared. configure.ac's
+    # AC_CHECK_HEADER([bzlib.h]) uses only the compiler's default search path
+    # plus CPPFLAGS, so the dependency's include/ is named explicitly, exactly
+    # as darwinsys.com/file does for the same library (CPPFLAGS/LDFLAGS from
+    # `deps.<project>.prefix`).
+    CPPFLAGS = "-I{{deps.zlib.net.prefix}}/include -I{{deps.sourceware.org/bzip2.prefix}}/include"
+    LDFLAGS  = "-L{{deps.zlib.net.prefix}}/lib -L{{deps.sourceware.org/bzip2.prefix}}/lib"
+
     ARGS = [
       "--prefix={{prefix}}",
 
@@ -169,6 +189,9 @@ build {
   }
 
   script = [
+    # The next pass names the cause if the header is still missing: what the
+    # resolved bzip2 prefix actually holds (seed 1k could not tell).
+    "ls -la \"{{deps.sourceware.org/bzip2.prefix}}\" \"{{deps.sourceware.org/bzip2.prefix}}/include\" || true",
     "./configure $ARGS",
     "make --jobs {{ hw.concurrency }}",
     "make install",
@@ -239,7 +262,11 @@ EOT
     {
       run = <<EOT
 "{{prefix}}/bin/pcre2test" -C > cfg.txt 2>&1
-grep -q "Just-in-time compiler support: yes" cfg.txt || {
+# pcre2test -C prints `  Just-in-time compiler support` as a bare line when
+# JIT is built, and `  No just-in-time compiler support` when it is not; there
+# is no ": yes" suffix (seed pass 1m, log :180961 — the build HAD JIT and the old
+# pattern, which expected a suffix, called it missing). The line is matched whole.
+grep -q "^  Just-in-time compiler support$" cfg.txt || {
   echo "JIT is not compiled in — --enable-jit was dropped or the hardware probe ran" >&2
   cat cfg.txt >&2
   exit 1
@@ -247,13 +274,17 @@ grep -q "Just-in-time compiler support: yes" cfg.txt || {
 EOT
     },
 
+    # Seed pass 1n (log :8331): the heredoc is NOT unescaped by HCL, so the
+    # `\\w` that used to be written here reached pcre2grep as a literal double
+    # backslash (an escaped backslash followed by `w+k`) and matched nothing.
+    # One backslash is what pcre2grep must receive.
     # ⛔ IT HAS TO MATCH AND IT HAS TO REFUSE. A pattern that matches everything
     # also "matches", so the negative case is asserted beside the positive one.
     {
       run = <<EOT
 printf 'the quick brown fox\n' > subject.txt
-"{{prefix}}/bin/pcre2grep" 'qu\\w+k' subject.txt > /dev/null
-if "{{prefix}}/bin/pcre2grep" 'zzz\\d+' subject.txt > /dev/null 2>&1; then
+"{{prefix}}/bin/pcre2grep" 'qu\w+k' subject.txt > /dev/null
+if "{{prefix}}/bin/pcre2grep" 'zzz\d+' subject.txt > /dev/null 2>&1; then
   echo "pcre2grep matched a pattern that is not there" >&2
   exit 1
 fi
@@ -267,8 +298,8 @@ EOT
     {
       run = <<EOT
 printf 'héllo\n' > utf.txt
-"{{prefix}}/bin/pcre2grep" -u '\\p{L}+' utf.txt > /dev/null || {
-  echo "\\p{L} did not match — the build lost Unicode property support" >&2
+"{{prefix}}/bin/pcre2grep" -u '\p{L}+' utf.txt > /dev/null || {
+  echo "\p{L} did not match — the build lost Unicode property support" >&2
   exit 1
 }
 EOT

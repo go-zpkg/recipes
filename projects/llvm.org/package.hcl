@@ -98,6 +98,10 @@ versions {
   strip  = "/^llvmorg-/"
   ignore = [
     "/-/",
+    # 23.1.7 is a TAG with no GitHub release yet (2026-12-01: `releases/tags/
+    # llvmorg-23.1.7` is 404, and so is the .src.tar.xz asset), so there is no
+    # signed tarball to pin. Remove this line and pin it once the release exists.
+    "/^23\\.1\\.7$/",
   ]
 }
 
@@ -250,6 +254,14 @@ build {
       "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
       "-DLLDB_ENABLE_LIBXML2=ON",
 
+      # ⛔ Seed pass 1j (log :172200, :172276): zlib and zstd were found, LibXml2 was
+      # not ("missing: LIBXML2_LIBRARY LIBXML2_INCLUDE_DIR") — libxml2's prefix was
+      # not on CMAKE_PREFIX_PATH of the llvm configure although it is a runtime
+      # dependency above. cmake's FindLibXml2 (cmake/modules/FindLibXml2.cmake:72
+      # via config-ix.cmake:222) honours <PackageName>_ROOT (CMP0074, find_package
+      # docs), so the prefix is named explicitly instead of left to the search path.
+      "-DLibXml2_ROOT=\"{{deps.gnome.org/libxml2.prefix}}\"",
+
       # ⛔ REFUSED: not in this tree, so each would be found or not by chance.
       #   libpfm (688), Z3 for the static analyzer (715-731: its default is
       #   "whatever is FOUND"), OCaml/Go bindings (961), curl and httplib
@@ -327,6 +339,9 @@ build {
       ARGS = [
         "-DCLANG_DEFAULT_CXX_STDLIB=libstdc++",
         "-DCLANG_DEFAULT_RTLIB=libgcc",
+        # Seed 1m: the asan link had no unwinder (_Unwind_Backtrace undefined).
+        # No libunwind is built here; libgcc_s is (gcc dep), so default to it.
+        "-DCLANG_DEFAULT_UNWINDLIB=libgcc",
         "-DCOMPILER_RT_INCLUDE_TESTS=OFF",
         "-DCOMPILER_RT_USE_LIBCXX=OFF",
         "-DCMAKE_C_COMPILER_TARGET=\"x86_64-unknown-linux-gnu\"",
@@ -453,7 +468,26 @@ done
 EOT
     },
     "mv $FIXTURE $FIXTURE.c",
-    "clang $ARGS $FIXTURE.c",
+    # ⛔ DIAGNOSTIC, NOT A FIX. Seed pass 1l (llvm.org 23.1.6) failed here at
+    # link time: `undefined symbol: _Unwind_Backtrace` and `_Unwind_GetIP`,
+    # referenced from libclang_rt.asan.a, i.e. nothing in the link provided
+    # an unwinder. The cause is not established from that log: the compile
+    # line the test sandbox's `clang` really runs (does it carry
+    # `--unwindlib=none`, as the build wrapper's does?) and whether any
+    # libgcc_s / libunwind is on the search path are what the failure now
+    # prints. The assertion — the sanitizer fixture links and runs — is
+    # unchanged.
+    {
+      run = <<EOT
+if ! clang $ARGS $FIXTURE.c; then
+  echo "--- link line (clang -###):" >&2
+  clang -### $ARGS $FIXTURE.c 2>&1 | tail -n 12 >&2 || true
+  echo "--- unwinders on the zpkg store:" >&2
+  find "$ZPKG_DIR" -maxdepth 5 \( -name 'libgcc_s*' -o -name 'libunwind*' -o -name 'libgcc_eh*' \) 2>/dev/null | head -n 20 >&2 || true
+  exit 1
+fi
+EOT
+    },
     "./a.out",
   ]
 
@@ -469,6 +503,7 @@ EOT
     # for 23.1.6).
     ARGS = [
       "-fsanitize=address,undefined",
+      "--unwindlib=libgcc",
       "-Wl,-rpath,$ZPKG_DIR",
     ]
   }
