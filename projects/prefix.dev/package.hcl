@@ -53,6 +53,12 @@ distributable {
     # 0.85.0: 20433356 bytes, recorded 2026-11-27 with `zpkb sourcepin
     # --version 0.85.0` (GitHub's tag archive, no signature; single fetch).
     "0.85.0" = "e721f21c5e3c5cf6c608392a55b2d65c7d625052d77d233b67452deb35799bf2"
+
+    # 0.86.0: 20482060 bytes, recorded 2026-12-04 with `zpkb sourcepin
+    # --version 0.86.0` and confirmed by a second, independent fetch (curl on
+    # the same URL, shasum -a 256): both 20bc6933...ebc2. GitHub's tag archive
+    # has no signature, so this is two fetches, not a signed warrant.
+    "0.86.0" = "20bc6933bbf2cea1294ae82ba159493d91826c5c84aaf7dbcda2ce81def8ebc2"
   }
 }
 
