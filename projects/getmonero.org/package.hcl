@@ -44,6 +44,15 @@ license = "BSD-3-Clause"
 versions {
   github = "monero-project/monero/tags"
   strip  = ["/^v/"]
+
+  # ⛔ 0.18.5.5 IS A GITHUB TAG WITH NO SOURCE ARCHIVE ON THE DOWNLOAD HOST
+  # (2026-12-04): https://downloads.getmonero.org/cli/monero-source-v0.18.5.5.tar.bz2
+  # answers 404, and www.getmonero.org/downloads/hashes.txt lists no 0.18.5.5
+  # entry, so there is nothing to pin and the newest-pinned lint failed on it.
+  # Ignored by an anchored pattern until the project publishes it; 0.18.5.4 is
+  # then the newest that resolves and is pinned below. Remove this line when
+  # the 0.18.5.5 archive exists, and pin it with the hashes.txt witness.
+  ignore = ["/^0\\.18\\.5\\.5$/"]
 }
 
 distributable {

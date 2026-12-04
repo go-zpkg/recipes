@@ -13,6 +13,12 @@
 #
 # ⚠ go-zpkg/base-toolchain already pins `kernel.org/linux-headers = "~7.2"`, so
 # 7.2.x is the line this recipe has to satisfy, and 7.2.15 is its newest.
+#
+# ⛔ SO `versions` IS CAPPED TO 7.2.x (the `ignore` on the v7.x source). Uncapped,
+# seed pass 1x resolved and built 7.3.7, and pass 2 (go-zpkg/packages run
+# 47288572518) failed: `no version of kernel.org/linux-headers satisfies "~7.2"
+# (available: 7.3.7)`. The 7.3.x pins below are kept for the record; nothing
+# resolves them while the cap stands.
 
 summary = "Sanitised Linux kernel UAPI headers: linux/*, asm/*, asm-generic/*"
 
@@ -69,6 +75,17 @@ versions = [
     url   = "https://cdn.kernel.org/pub/linux/kernel/v7.x/"
     match = "/linux-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
     strip = ["/^linux-/", "/\\.tar\\.xz$/"]
+
+    # ⛔⛔ CAPPED TO 7.2.x: go-zpkg/base-toolchain pins `kernel.org/linux-headers
+    # = "~7.2"`, and with no cap the newest resolved was 7.3.7, which seed pass
+    # 1x built. Pass 2 (go-zpkg/packages run 47288572518) then failed in 1 min:
+    #   resolve closure: no version of kernel.org/linux-headers satisfies
+    #   "~7.2" (available: 7.3.7)
+    # Anchored on the stripped version, so 7.2.x and 7.20 cannot be confused:
+    # drops 7.3 and later (7.3, 7.3.N, 7.4 … 7.9, 7.10 …), keeps 7.0-7.2.
+    # Same shape as go-zpkg/recipes#416 (flex held below 2.7). Raise it, with
+    # base-toolchain's `~7.2`, in ONE change.
+    ignore = ["/^7\\.([3-9]|[1-9][0-9]+)(\\.|$)/"]
   },
   {
     url   = "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
