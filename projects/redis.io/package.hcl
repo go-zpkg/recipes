@@ -55,6 +55,11 @@ distributable {
   # codeload.github.com) with the same digest.
   sha256 = {
     "8.12.0" = "07e2477372566acf587e32c1abc8af088ad901fb2c725388ec9a5bef29c47319"
+
+    # 8.12.1: 5530795 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 8.12.1`. Same single-host chain as 8.12.0, no signature; second witness
+    # is codeload.github.com/redis/redis/tar.gz/refs/tags/8.12.1, same digest.
+    "8.12.1" = "dd744f4526db575422fe2c36f8444c4c23c5d20ed7ba472be08f2d66d98ada42"
   }
 }
 

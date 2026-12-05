@@ -36,6 +36,12 @@ distributable {
     # 3.8.2`. Same weakest rung as 3.8.1 (see below): no signature, no
     # published checksum; a single fetch.
     "3.8.2" = "a699fda2b090c4b46cb79cf60c4dacfce480eb05742c0de66acf3af174a47f92"
+
+    # 3.8.3: 1773474 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 3.8.3`. No signature; the second witness is the sha256 digest GitHub
+    # records for the release asset libffi-3.8.3.tar.gz
+    # (repos/libffi/libffi/releases/tags/v3.8.3), same digest.
+    "3.8.3" = "ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2"
   }
 
   # ⛔⛔ THE WEAKEST PROVENANCE OF THE NINE, AND THE ONLY ONE WHERE THE TARBALL

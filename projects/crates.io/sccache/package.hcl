@@ -41,6 +41,11 @@ distributable {
     # 0.20.1` (one fetch; GitHub's generated archive, no checksum file or
     # signature published, so no second witness).
     "0.20.1" = "1568b19b3e9bcf911986670dbf92264100974319ddde0b1ccaeecfa82b953632"
+
+    # 0.21.0: 650507 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 0.21.0`; no signature published, second witness is
+    # codeload.github.com/mozilla/sccache/tar.gz/refs/tags/v0.21.0, same digest.
+    "0.21.0" = "9c4e1b4f0da88a35b4018141d8331535b538a662027d8138b39d1f8099df7027"
   }
 }
 
