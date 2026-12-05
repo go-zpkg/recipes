@@ -125,6 +125,20 @@ dependencies = {
   "linux/s390x" = {
     "gnome.org/libxml2" = "^2.15"
   }
+
+  # ⛔ libgcc_s WAS LINKED AND NOT DECLARED. Seed pass 2z6 (go-zpkg/packages
+  # run 47504759408, job log :1041-1047) reported libclang_rt.asan.so, its
+  # dynamic sibling, hwasan and seven more compiler-rt DSOs NEEDing
+  # libgcc_s.so.1, which no declared dependency provides. They link it because
+  # this recipe makes libgcc the default unwinder and runtime on linux/x86-64
+  # (CLANG_DEFAULT_RTLIB / _UNWINDLIB below, after seed 1m), and the test links
+  # its fixture with --unwindlib=libgcc. gnu.org/gcc/libstdcxx is the recipe
+  # that installs libgcc_s.so.1 (its test asserts it, package.hcl:325), and it
+  # is also the C++ library this clang defaults to (CLANG_DEFAULT_CXX_STDLIB=
+  # libstdc++): what a consumer's clang++ links by default must come with it.
+  "linux/x86-64" = {
+    "gnu.org/gcc/libstdcxx" = "*"
+  }
   "zlib.net" = 1
 }
 

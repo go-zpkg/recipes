@@ -127,9 +127,26 @@ build {
   }
 }
 
+# ⛔ THE TERMINAL LIBRARY WAS LINKED AND NOT DECLARED. Seed pass 2z6
+# (go-zpkg/packages run 47504759408, job log :1041-1047) reported bin/bash
+# NEEDing libtinfow.so.6, which no declared dependency provides. aclocal.m4:925-
+# 940 (BASH_CHECK_LIB_TERMCAP) probes tgetent in libc, -ltermcap, -ltinfo,
+# -lcurses, -lncursesw, -lncurses, and only then falls back to the bundled
+# lib/termcap ("gnutermcap", :945); the pass-1 store held ncurses, so configure
+# answered "using libtinfo" (seed 1z log :54901-54903).
+#
+# ⭐ DECLARED rather than refused, the opposite of coreutils' gmp, because here
+# the fallback LOSES something: the bundled termcap reads a termcap database
+# (/etc/termcap) that current linux systems no longer ship, so readline's line
+# editing would degrade wherever bash runs. invisible-island.net/ncurses builds
+# libtinfo (its --with-termlib), which is what the probe finds first. darwin
+# keeps the SDK's ncurses, as before.
 dependencies {
   darwin = {
     "gnu.org/gettext" = "^1"
+  }
+  linux = {
+    "invisible-island.net/ncurses" = "^6"
   }
 }
 
@@ -187,7 +204,9 @@ provenance {
   read = [
     "Makefile.in",  # :116 Program = bash; :916-918 the two installs; :989-990 uninstall
     "configure.ac", # :55 opt_bash_malloc=yes by default, :67-71 its exceptions
-    "COPYING",      # the GPLv3 text that ships
+    "aclocal.m4",   # :925-964 BASH_CHECK_LIB_TERMCAP: the probe order and the gnutermcap fallback
+    "lib/termcap/termcap.c", # :98-99 TERMCAP_FILE "/etc/termcap", what the fallback reads
+    "COPYING",     # the GPLv3 text that ships
     "shell.c",      # :9 "either version 3 of the License, or"
   ]
 
