@@ -732,7 +732,18 @@ jobs:
       # :101); the workflow's token is read-only (`permissions: contents: read`
       # above) and this step runs no recipe script, only version resolution,
       # so nothing untrusted sees it.
+      #
+      # ⛔⛔ NOT ON pull_request, AND WHY (2026-12-05). The tree-wide verdict
+      # turned EVERY open PR red four times (#352, #382, #384, then nine
+      # recipes at once, #419) for a release the PR never touched. A PR must
+      # be red only for what it changes, and `zpkb lint` has no recipe subset
+      # yet (no --only / --changed-since), which this repository may not fake
+      # with shell filtering. So until zpkb has it: the check runs on push to
+      # main and daily in newest-pinned.yml, where a red is a visible "pin
+      # these" and blocks nobody's unrelated change. Restore it on
+      # pull_request, scoped, when the flag exists.
       - name: the newest version each recipe resolves is pinned
+        if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: >

@@ -1,0 +1,37 @@
+name: newest-pinned
+
+# The tree-wide half of the "newest version is pinned" gate. ci.yml runs it on
+# push to main; this runs it every day, because upstream releases land on
+# their own clock and a recipe that drifted must be seen within a day, not by
+# the next unrelated PR (which used to turn red for it, four times).
+#
+# A red run here is the signal "pin these": `zpkb sourcepin --version <v>`
+# with the signature when the project publishes one, then a second path for
+# the digest; or an `ignore` with the reason. Never a retry.
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  newest-pinned:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with: { go-version: '1.27.4' }
+
+      # GITHUB_TOKEN: the resolver sends it, and anonymous calls share 60 an
+      # hour per runner IP (see ci.yml). Version resolution only; no recipe
+      # script runs here.
+      - name: the newest version each recipe resolves is pinned
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: >
+          "$(go -C "${{ github.workspace }}/tools/zpkb" tool -n github.com/go-zpkg/zpkb/cmd/zpkb)" lint --dir .
+          --check-newest-pinned
