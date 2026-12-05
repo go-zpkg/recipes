@@ -36,6 +36,11 @@ distributable {
   # agree.
   sha256 = {
     "2.6.0" = "476d92a0416fee965f928180a950691b85dbb8d11efc3dc7f795ecc106c76075"
+
+    # 2.7.0: 33590 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 2.7.0`. ⚠ Same as 2.6.0: not signed by anything verified; second witness
+    # is codeload.github.com/mvdan/xurls/tar.gz/refs/tags/v2.7.0, same digest.
+    "2.7.0" = "d28561f09f78ff632e04ef606263098ff6bc445e1e7824b77a94501baf999ffc"
   }
 }
 

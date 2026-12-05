@@ -42,6 +42,11 @@ distributable {
   # second, independent fetch: curl on the same URL, shasum -a 256.
   sha256 = {
     "4.0.1" = "3f599d253f20ebc5df217c69d52cc6b9b00cc04b7772b2518c230db9bd7d50f3"
+
+    # 4.0.2: 23614107 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 4.0.2`; second witness is codeload.github.com/surrealdb/surrealdb/tar.gz/
+    # refs/tags/v4.0.2, same digest. No signature.
+    "4.0.2" = "4ed71cdc155e61b56b7957ccaf04fe1b364617054de21f385adcfebcf8e180d9"
   }
 }
 
