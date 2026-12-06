@@ -97,21 +97,30 @@ build {
     # ⛔⛔ NASM GATE, BEFORE `meson setup` (meson.build:533-546 would refuse
     # first, and its message carries no code). Only an x86 target needs nasm, and
     # the target is the host here (no cross file), so the host machine decides.
-    # Codes: DAV1D-NASM-ABSENT, DAV1D-NASM-OLD (see the note block).
+    # Codes: DAV1D-NASM-ABSENT, DAV1D-NASM-OLD, DAV1D-NASM-UNPARSED (see the note block).
     {
       run = <<EOT
 set -eu
 case "$(uname -m)" in
   x86_64|amd64|i386|i486|i586|i686)
     command -v nasm > /dev/null || { echo "DAV1D-NASM-ABSENT: x86 target and no nasm on PATH (dav1d needs nasm >= 2.14)" >&2; exit 1; }
-    set -- $(nasm -v)
+    raw="$(nasm -v 2>&1 || true)"
+    set -- $raw
+    [ "$#" -ge 3 ] || { echo "DAV1D-NASM-UNPARSED: cannot read a version from nasm -v, raw output: $raw" >&2; exit 1; }
     v="$3"
+    case "$v" in
+      [0-9]*.[0-9]*) ;;
+      *) echo "DAV1D-NASM-UNPARSED: nasm version \"$v\" does not start MAJOR.MINOR, raw output: $raw" >&2; exit 1 ;;
+    esac
     major="$${v%%.*}"
     rest="$${v#*.}"
     minor="$${rest%%.*}"
     minor="$${minor%%[!0-9]*}"
     case "$major$minor" in
-      ""|*[!0-9]*) echo "DAV1D-NASM-OLD: cannot read the nasm version from: $(nasm -v)" >&2; exit 1 ;;
+      ""|*[!0-9]*) echo "DAV1D-NASM-UNPARSED: nasm version \"$v\" is not numeric, raw output: $raw" >&2; exit 1 ;;
+    esac
+    case "$minor" in
+      "") echo "DAV1D-NASM-UNPARSED: nasm version \"$v\" has no numeric minor, raw output: $raw" >&2; exit 1 ;;
     esac
     if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] && [ "$minor" -lt 14 ]; }; then
       echo "DAV1D-NASM-OLD: nasm $v found, dav1d needs nasm >= 2.14" >&2
@@ -185,7 +194,10 @@ has not been run: no x86 host was used.
 
 STABLE REFUSAL CODES (the first word of the message on stderr):
   DAV1D-NASM-ABSENT  x86 host, nasm not on PATH.
-  DAV1D-NASM-OLD     nasm older than 2.14, or its version string unreadable.
+  DAV1D-NASM-OLD     nasm older than 2.14.
+  DAV1D-NASM-UNPARSED  `nasm -v` printed fewer than 3 words, or its version does
+                     not start MAJOR.MINOR with digits (".14" is refused); the
+                     raw output is printed.
   DAV1D-ASM-OFF      build/config.h does not define HAVE_ASM 1 after configure.
 
 ⛔ NOT BUILT BY THE FACTORY. Configured, built, installed and run once on
