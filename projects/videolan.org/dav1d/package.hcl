@@ -63,7 +63,7 @@ build {
     # x86 assembly is NASM. On aarch64 the assembly is GNU-as syntax and nasm
     # is not run. nasm.us is not a recipe of this tree: it comes from the pantry
     # fallback (pkgxdev/pantry projects/nasm.us/package.yml).
-    "nasm.us" = "*"
+    "nasm.us" = ">=2.14"
   }
 
   env = {
@@ -73,10 +73,11 @@ build {
       "--buildtype=release",
       "--wrap-mode=nofallback",
 
-      # ⛔⛔ 1. ASSEMBLY, REQUIRED. enable_asm is "Build asm files, IF AVAILABLE":
-      # `true` does not make a missing nasm an error, it can leave a C-only
-      # decoder that is several times slower and still decodes every stream.
-      # The step below refuses that, on the generated config.h.
+      # ⛔⛔ 1. ASSEMBLY, REQUIRED. enable_asm is "Build asm files, if available",
+      # but on x86 meson.build:533-546 (1.5.5) makes nasm REQUIRED (>= 2.14)
+      # once asm is on: a missing nasm makes meson refuse, it does not give a
+      # C-only build. The steps below say so first, with a stable code, and then
+      # read the generated config.h so no other path can end in a C-only build.
       "-Denable_asm=true",
       "-Denable_tools=true",
       "-Denable_tests=false",
@@ -93,23 +94,47 @@ build {
   }
 
   script = [
+    # ⛔⛔ NASM GATE, BEFORE `meson setup` (meson.build:533-546 would refuse
+    # first, and its message carries no code). Only an x86 target needs nasm, and
+    # the target is the host here (no cross file), so the host machine decides.
+    # Codes: DAV1D-NASM-ABSENT, DAV1D-NASM-OLD (see the note block).
+    {
+      run = <<EOT
+set -eu
+case "$(uname -m)" in
+  x86_64|amd64|i386|i486|i586|i686)
+    command -v nasm > /dev/null || { echo "DAV1D-NASM-ABSENT: x86 target and no nasm on PATH (dav1d needs nasm >= 2.14)" >&2; exit 1; }
+    set -- $(nasm -v)
+    v="$3"
+    major="$${v%%.*}"
+    rest="$${v#*.}"
+    minor="$${rest%%.*}"
+    minor="$${minor%%[!0-9]*}"
+    case "$major$minor" in
+      ""|*[!0-9]*) echo "DAV1D-NASM-OLD: cannot read the nasm version from: $(nasm -v)" >&2; exit 1 ;;
+    esac
+    if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] && [ "$minor" -lt 14 ]; }; then
+      echo "DAV1D-NASM-OLD: nasm $v found, dav1d needs nasm >= 2.14" >&2
+      exit 1
+    fi
+    echo "nasm $v"
+    ;;
+esac
+EOT
+    },
+
     "meson setup build $ARGS",
 
     # ⛔⛔ THE ASSEMBLY GATE. The configure output does not say whether asm is
     # on (read from a real run: it prints only the user-defined options, which
     # echo enable_asm=true either way), so the result is read where it is
     # recorded: build/config.h defines HAVE_ASM 1 or 0 (0 when -Denable_asm=false,
-    # checked) and ARCH_X86_64 / ARCH_X86 for the target. On x86 nasm must be
-    # on PATH and HAVE_ASM must be 1; on every other target HAVE_ASM must still
-    # be 1. Anything else FAILS the build here, before one object is compiled.
+    # checked). On every target HAVE_ASM must be 1; anything else FAILS the build
+    # here, before one object is compiled. Code: DAV1D-ASM-OFF.
     {
       run = <<EOT
 set -eu
-if grep -Eq '^#define ARCH_X86(_64|_32)? 1' build/config.h; then
-  command -v nasm > /dev/null || { echo "dav1d: x86 target and no nasm on PATH: refusing a C-only build" >&2; exit 1; }
-  nasm --version
-fi
-grep -q '^#define HAVE_ASM 1' build/config.h || { echo "dav1d: configure left assembly OFF (HAVE_ASM is not 1 in build/config.h): refusing a C-only build" >&2; exit 1; }
+grep -q '^#define HAVE_ASM 1' build/config.h || { echo "DAV1D-ASM-OFF: configure left assembly OFF (HAVE_ASM is not 1 in build/config.h): refusing a C-only build" >&2; exit 1; }
 EOT
     },
 
@@ -149,13 +174,19 @@ provenance {
   ]
 
   note = <<EOT
-⛔⛔ ASSEMBLY IS "IF AVAILABLE", SO IT IS CHECKED. enable_asm=true is not a
-promise: the option's own description is "Build asm files, if available". The
-recipe therefore reads build/config.h after `meson setup` (HAVE_ASM, ARCH_X86*)
-and refuses to build without assembly, and on x86 without nasm. The check was
-run both ways on darwin/arm64: HAVE_ASM 1 with -Denable_asm=true, HAVE_ASM 0 with
--Denable_asm=false. The x86 branch (nasm probe) has not been run: no x86 host
-was used.
+⛔⛔ ASSEMBLY IS REQUIRED, AND CHECKED. The option's own description is "Build asm
+files, if available", but on x86 meson.build:533-546 (1.5.5) makes nasm required
+(>= 2.14) when asm is on, so a missing nasm is a meson error, NOT a C-only build.
+The recipe checks nasm itself BEFORE `meson setup` (so the refusal carries a
+code), then reads build/config.h after it (HAVE_ASM) so no other path can end in
+a C-only build. The config.h check was run both ways on darwin/arm64: HAVE_ASM 1
+with -Denable_asm=true, HAVE_ASM 0 with -Denable_asm=false. The x86 nasm branch
+has not been run: no x86 host was used.
+
+STABLE REFUSAL CODES (the first word of the message on stderr):
+  DAV1D-NASM-ABSENT  x86 host, nasm not on PATH.
+  DAV1D-NASM-OLD     nasm older than 2.14, or its version string unreadable.
+  DAV1D-ASM-OFF      build/config.h does not define HAVE_ASM 1 after configure.
 
 ⛔ NOT BUILT BY THE FACTORY. Configured, built, installed and run once on
 darwin/arm64 (`dav1d --version` printed 1.5.5, meson 1.12.1); nothing was built
