@@ -62,7 +62,12 @@ distributable {
   url              = "https://github.com/qpdf/qpdf/releases/download/v{{version.raw}}/qpdf-{{version.raw}}.tar.gz"
   strip-components = 1
 
+  # 12.4.3 (19734871 bytes): the digest listed for qpdf-12.4.3.tar.gz in the
+  # project's own qpdf-12.4.3.sha256 release asset (PGP clear-signed; the signature
+  # was NOT verified, no key fetched), and the same digest computed with
+  # `zpkb sourcepin --version 12.4.3` on a fetch of the release asset.
   sha256 = {
+    "12.4.3" = "c65364f01a47bdbbe3347288fcb47974138192b780827ef815fc677429733563"
     "12.4.2" = "8a58af5b6141319287c1883bec8bd1bd545b7567b7fc5e6ce5d25a1c85f36397"
   }
 }
