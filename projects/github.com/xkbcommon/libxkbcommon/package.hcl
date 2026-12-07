@@ -72,8 +72,13 @@ distributable {
 
   # 1243485 bytes, recorded with `zpkb sourcepin --version 1.13.2` and reproduced
   # by an independent curl-and-shasum (acc4d5f7…385528).
+  #
+  # 1.13.3: 1257016 bytes, recorded with `zpkb sourcepin --version 1.13.3` and
+  # reproduced by an independent curl-and-shasum (b5033915…94d6f2), the same
+  # generated archive at the same URL scheme as 1.13.2.
   sha256 = {
     "1.13.2" = "acc4d5f7c3cbba5f9f8d08d8bdbeede84ecede46792f47929aa9321873385528"
+    "1.13.3" = "b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2"
   }
 }
 
