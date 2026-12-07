@@ -62,8 +62,8 @@ github.com/go-versions/semver v0.3.0 h1:pAMC8MYt3qGYZVkqUrC7ab3gWONUY3YCNB+KDbwF
 github.com/go-versions/semver v0.3.0/go.mod h1:DQNmFQUtUvQuALNKXYIlHQgYJQOzqeE5ncVdKTzBX8c=
 github.com/go-zpkg/artifact v0.105.0 h1:JTntAE7y6IHOd+5mKWtTBfvVfYXniO+j/bLopoDtM0A=
 github.com/go-zpkg/artifact v0.105.0/go.mod h1:MilO1Sb+8VuQXhDO93ptvi2pNPEUJTFLSYmbSiFJ9t4=
-github.com/go-zpkg/zpkb v0.138.0 h1:hT4IYktT7lOB9JV7Dgca5TgZGSn19HvzaMrDdS3oH/c=
-github.com/go-zpkg/zpkb v0.138.0/go.mod h1:/F7+13S0PBfi893jhR/jA1P2fEy3s35+kidgkFW+ITs=
+github.com/go-zpkg/zpkb v0.139.0 h1:oFG1/aXFQKDvxPZ1jeR3f0GFjuzQDQilI3Q9op4BHnI=
+github.com/go-zpkg/zpkb v0.139.0/go.mod h1:/F7+13S0PBfi893jhR/jA1P2fEy3s35+kidgkFW+ITs=
 github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8 h1:f+oWsMOmNPc8JmEHVZIycC7hBoQxHH9pNKQORJNozsQ=
 github.com/golang/groupcache v0.0.0-20241129210726-2c02b8208cf8/go.mod h1:wcDNUvekVysuuOpQKo3191zZyTpiI6se1N1ULghS0sw=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
