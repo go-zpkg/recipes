@@ -119,6 +119,23 @@ build {
       # feature set does not change.
       "--without-openssl",
 
+      # ⛔ THE FOURTH AUTO-DETECTION, found by seed pass 2z6 (go-zpkg/packages
+      # run 47504759408, job log :1041-1047): `basenc`, `expr` and `factor`
+      # NEEDed libgmp.so.10, which no declared dependency provides — the
+      # builder reported it as an unresolved soname. `m4/gnulib-comp.m4:2020-
+      # 2026` calls `gl_LIBGMP`, and `m4/libgmp.m4:19-26` looks for gmp.h and
+      # -lgmp unless `--without-libgmp`; `src/local.mk:307-309` then links
+      # $(LIBGMP) into exactly those three programs. The pass-1 store held a
+      # gmp (gcc's own dependency), so configure found it ("checking for
+      # libgmp... yes", seed 1z log :62568).
+      #
+      # ⭐ DISABLED rather than declared, for --without-openssl's reason: gnulib
+      # then builds its bundled mini-gmp (`gnulib-comp.m4:2021,2026`,
+      # GL_COND_OBJ_MINI_GMP_GNULIB), so `expr` and `factor` still do arbitrary
+      # precision — `factor` is slower on very large numbers, nothing is lost —
+      # and the package every build depends on keeps gmp out of every closure.
+      "--without-libgmp",
+
       # ⛔ `kill` and `uptime` ARE NOT INSTALLED BY DEFAULT — `src/cu-progs.mk`
       # puts them in `no_install__progs` (:6-7), because util-linux and procps
       # traditionally own those names, and `m4/include-exclude-prog.m4:37-38`
@@ -335,6 +352,12 @@ test {
     # is a constant anybody can check.
     "test \"$(printf '' | sha256sum | cut -d' ' -f1)\" = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 
+    # The assertion for --without-libgmp, also about the ANSWER: mini-gmp
+    # must still do arbitrary precision. 2^64+1 = 274177 × 67280421310721
+    # needs more than 64 bits, and expr must carry past 2^64.
+    "test \"$(factor 18446744073709551617)\" = '18446744073709551617: 274177 67280421310721'",
+    "test \"$(expr 18446744073709551615 + 2)\" = 18446744073709551617",
+
     # And that the SELinux tools are NOT there, which is what --without-selinux
     # means for this artifact's surface. A recipe that declared them would pass
     # every other line here.
@@ -347,6 +370,8 @@ provenance {
   read = [
     "configure.ac",                # :27 AC_INIT; :62 gl_SET_CRYPTO_CHECK_DEFAULT([auto-gpl-compat]); :526-527 the selinux decision is live; :923 AM_GNU_GETTEXT external
     "m4/gl-openssl.m4",            # :18 the default lives in a divert; :23-39 --with-openssl takes it when the flag is absent
+    "m4/libgmp.m4",                # :19-26 --without-libgmp, else gmp.h and -lgmp are looked for
+    "m4/gnulib-comp.m4",           # :2020-2026 gl_LIBGMP, and mini-gmp/mini-mpq when HAVE_LIBGMP != yes
     "m4/include-exclude-prog.m4",  # :37-47 --enable-install-program / --enable-no-install-program
     "m4/cu-progs.m4",              # :99-100 "add any program specified via --enable-install-program, and remove any …"
     "src/cu-progs.mk",             # :2-7 no_install__progs (arch, coreutils, hostname, kill, uptime); :8-19 build_if_possible__progs incl. libstdbuf.so; :20-22 build_if_appropriate__progs (chcon, runcon); 92 default__progs

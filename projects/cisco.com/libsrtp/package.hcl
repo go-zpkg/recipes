@@ -72,6 +72,11 @@ distributable {
   sha256 = {
     "2.8.1" = "ef5569220749529d778013aae1178391d972570a2b4f7288dda22effa875b07c"
     "2.8.2" = "02e8326e12381e27a205ded888a803c6ff55ec7be170cd5e5506251f731fee92"
+
+    # 2.8.3: 648774 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
+    # 2.8.3`; still no signature or checksum published, so the second witness
+    # is codeload.github.com/cisco/libsrtp/tar.gz/refs/tags/v2.8.3, same digest.
+    "2.8.3" = "dd658603493bfca0c66acee174c9655083a267f56f69d92a9d931300eb21b059"
   }
 }
 
