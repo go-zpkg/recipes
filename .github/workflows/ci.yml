@@ -705,11 +705,15 @@ jobs:
           "$(go -C "${{ github.workspace }}/tools/zpkb" tool -n github.com/go-zpkg/zpkb/cmd/zpkb)" lint --dir .
           --max-script-fetches 1
 
+      # HISTORY of the newest-pinned check, which no longer runs in this job
+      # (it lives in newest-pinned.yml; see the note below). The text below
+      # describes that check and is kept for the reasons it exists.
+      #
       # ⛔⛔ A PIN WRITTEN ONCE, AN UPSTREAM THAT MOVES ON ITS OWN CLOCK. A
       # recipe with `sha256` is fail-closed: a consumer asking "*" gets the
       # newest version `versions` resolves, and if THAT one has no pin the
       # default build is a refusal. Nothing else here could see it, because
-      # every other step reads only the recipe; this one RESOLVES the versions.
+      # every other step reads only the recipe; that check RESOLVES the versions.
       # It recurred three times by hand (libstdcxx, tcl, llvm, #209), then
       # #208 listed five at once — and when this gate was first run, on
       # 2026-11-20, it found NINE: cmake 4.5.1, git-trim 0.4.4, flex 2.7.3,
@@ -717,20 +721,21 @@ jobs:
       # and boost.org, whose `versions` matched no tag at all (boost-X.Y.Z
       # without a `strip`). The list had grown while the issue stood open.
       #
-      # ⚠ THIS STEP CAN TURN RED WITH NO CHANGE IN THIS REPOSITORY: an upstream
+      # ⚠ THAT CHECK CAN TURN RED WITH NO CHANGE IN THIS REPOSITORY: an upstream
       # release is enough (flex shipped eight in five days). That is the point,
       # not a flake — the default build broke at that instant, here or not.
       # The fix is a pin (signature-checked) or a deliberate `ignore`, never a
       # retry.
       #
-      # ⛔⛔ AND IT WAS RED FOR A REASON THAT IS NOT THAT, the first hour it ran:
+      # ⛔⛔ AND IT WAS RED FOR A REASON THAT IS NOT THAT, the first hour it ran
+      # (still true of newest-pinned.yml, which sends the same token):
       # a GitHub API 403 (rate limit) while resolving curl.se, zstd and others,
       # on go-zpkg/recipes#233 — a refusal about the RUNNER, read as a verdict
       # about recipes. Anonymous calls share 60 an hour per runner IP, and
       # resolving ~290 recipes' versions on a dozen concurrent PRs exhausts
       # that. zpkb's resolver sends GITHUB_TOKEN when set (versions/versions.go
       # :101); the workflow's token is read-only (`permissions: contents: read`
-      # above) and this step runs no recipe script, only version resolution,
+      # above) and that check runs no recipe script, only version resolution,
       # so nothing untrusted sees it.
       #
       # ⛔⛔ THE NEWEST-PINNED CHECK IS NOT IN THIS JOB (2026-12-05, moved
