@@ -1,15 +1,20 @@
 name: newest-pinned
 
-# The tree-wide half of the "newest version is pinned" gate. ci.yml runs it on
-# push to main; this runs it every day, because upstream releases land on
-# their own clock and a recipe that drifted must be seen within a day, not by
-# the next unrelated PR (which used to turn red for it, four times).
+# The tree-wide "newest version is pinned" gate, as its OWN job so a red here
+# never skips another check (it used to be a step of ci.yml's `recipes` job,
+# ahead of staleref). It runs on push to main and every day, because upstream
+# releases land on their own clock and a recipe that drifted must be seen
+# within a day, not by the next unrelated PR (which used to turn red for it,
+# four times). Not on pull_request: see ci.yml. Open red: go-zpkg/recipes#426
+# lists the 36 unpinned recipes. Scoped PR checks wait on go-zpkg/zpkb#563.
 #
 # A red run here is the signal "pin these": `zpkb sourcepin --version <v>`
 # with the signature when the project publishes one, then a second path for
 # the digest; or an `ignore` with the reason. Never a retry.
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
