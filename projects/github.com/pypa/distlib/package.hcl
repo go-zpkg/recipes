@@ -26,6 +26,10 @@ distributable {
   # index (pypi.org/simple/distlib/) records for the sdist.
   sha256 = {
     "0.4.4" = "ca4175b4ac7f71223cc30ed7248c45d2b38c2439d8ee6e498ab67ed63cf3508d"
+
+    # 0.4.5: 630436 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 0.4.5`; equals the sdist's sha256 in pypi.org/pypi/distlib/0.4.5/json.
+    "0.4.5" = "0e40821787eb8831fad1a5a240bc1492f4b206dac47b2f6307576109a6539020"
   }
 }
 

@@ -62,6 +62,12 @@ distributable {
     # 9.2.1`. Same single-host chain as 9.2.0 (GitHub's generated archive, no
     # signature); fetched once.
     "9.2.1" = "fec5d34ac6f5c7f35cddcaae368734d8a789f1af2f7c29853e790f093d848d71"
+
+    # 9.2.2: 5261172 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 9.2.2`. Same single-host chain as 9.2.0 (GitHub's generated archive, no
+    # signature); second witness is codeload.github.com/valkey-io/valkey/tar.gz/
+    # refs/tags/9.2.2, same digest.
+    "9.2.2" = "3f9c5968701a17f16497f77396e2d1ea658c65533a455a0584d7d93fb6c072c8"
   }
 }
 

@@ -45,6 +45,10 @@ distributable {
     # 21.16.0: 3057716 bytes, recorded 2026-12-05 with `zpkb sourcepin --version
     # 21.16.0`; equals the sdist's sha256 in pypi.org/pypi/virtualenv/21.16.0/json.
     "21.16.0" = "7a8d8b57159e6db1079a22a0e18fde320ff542a007dabe14737eb9e3d3d232fc"
+
+    # 21.17.4: 3064592 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 21.17.4`; equals the sdist's sha256 in pypi.org/pypi/virtualenv/21.17.4/json.
+    "21.17.4" = "85c4373f108e9bca4e7e4f4e02de9fc1cf03aedfbc848c5b741a59914451c6a6"
   }
 }
 

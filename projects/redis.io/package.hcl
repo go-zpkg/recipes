@@ -60,6 +60,11 @@ distributable {
     # 8.12.1`. Same single-host chain as 8.12.0, no signature; second witness
     # is codeload.github.com/redis/redis/tar.gz/refs/tags/8.12.1, same digest.
     "8.12.1" = "dd744f4526db575422fe2c36f8444c4c23c5d20ed7ba472be08f2d66d98ada42"
+
+    # 8.12.2: 5537866 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 8.12.2`. Same single-host chain as 8.12.0, no signature; second witness
+    # is codeload.github.com/redis/redis/tar.gz/refs/tags/8.12.2, same digest.
+    "8.12.2" = "b38d5d37bd6de9310070efa6575af9198b3cbbe89c1f4ebd38661767f0654d55"
   }
 }
 

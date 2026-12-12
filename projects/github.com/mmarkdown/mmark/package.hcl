@@ -37,6 +37,11 @@ distributable {
   # agree.
   sha256 = {
     "2.2.48" = "8ab1295db3a9c1cdd353d4fc0f29daf1e6085b6e1989e30cd0348d0e17760bc1"
+
+    # 2.2.51: 256662 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 2.2.51`. Same chain as 2.2.48: not signed, github.com/…/archive and
+    # codeload.github.com give the same digest.
+    "2.2.51" = "2ced884730b498e1aec4636d65bffaf36113e28a32a8b41f07b4f08b0ab8fa8b"
   }
 }
 
