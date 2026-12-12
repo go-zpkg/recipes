@@ -81,6 +81,12 @@ distributable {
   # go.dev/dl and a second, independent fetch from dl.google.com/go.
   sha256 = {
     "1.27.4" = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099"
+
+    # 1.27.5: 35216288 bytes, recorded 2026-12-12 with `zpkb sourcepin
+    # --version 1.27.5`. Same two paths as 1.27.4: the digest equals the
+    # "source" entry of https://go.dev/dl/?mode=json, and a second fetch from
+    # dl.google.com/go gives it too. Not anchored by a signature (see above).
+    "1.27.5" = "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779"
   }
 }
 
