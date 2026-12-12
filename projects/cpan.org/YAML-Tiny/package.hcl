@@ -29,8 +29,12 @@ distributable {
   # 1.78: 75887 bytes, recorded 2026-12-12 with `zpkb sourcepin`; equals the
   # sha256 in authors/id/E/ET/ETHER/CHECKSUMS (YAML-Tiny-1.78.tar.gz) and the
   # checksum_sha256 of fastapi.metacpan.org/v1/release/YAML-Tiny. Same CPAN
-  # host family as the archive: consistency, not a signature. The
-  # CHECKSUMS.sig was not verified.
+  # host family as the archive. THE CHECKSUMS FILE IS SIGNED AND THE SIGNATURE
+  # VERIFIES (gpg --verify, 2026-12-12): signing subkey
+  # 4584D789E682F9F53B392F1837D079412CC9032E of the PAUSE Batch Signing Key
+  # 2E66557AB97C19C791AF8E20328DA867450F89EC, signed 2026-12-11, key fetched
+  # from keyserver.ubuntu.com by fingerprint (a keyserver, so the anchor is
+  # that fingerprint's long-standing use by PAUSE, not a vendor page).
   sha256 = {
     "1.78" = "b6675c2a8a07bc0e82e3b2626ceb17b55e1329f29802de7a5149dd26ab189eee"
     "1.76" = "a8d584394cf069bf8f17cba3dd5099003b097fce316c31fb094f1b1c171c08a3"
