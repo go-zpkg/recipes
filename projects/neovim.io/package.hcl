@@ -30,6 +30,12 @@ distributable {
     # 0.12.7: 13723829 bytes, `zpkb sourcepin`; the archive URL and
     # codeload.github.com gave the same digest.
     "0.12.7" = "9cf5b3019131c9394ac4dcf3599ff332872ad351c75e1eef3c6868dc521370e5"
+
+    # 0.13.0: 14679079 bytes, recorded 2026-12-12 with `zpkb sourcepin`. A third
+    # party's record agrees: Homebrew's formula API for `neovim` 0.13.0 lists
+    # checksum 1f2ca24d1286... for the same URL. Homebrew records the digest it
+    # saw; it is not a signature by the project.
+    "0.13.0" = "1f2ca24d1286b611400d6db83edf46d98d67c0a52fa67d17929d5af3436e55e3"
   }
 }
 

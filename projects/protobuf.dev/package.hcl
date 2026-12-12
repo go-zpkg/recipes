@@ -49,8 +49,18 @@ distributable {
   # 37.0`. The Bazel Central Registry (modules/protobuf/37.0/source.json, a
   # third party's record) holds integrity sha256-0dm4bQKcdyz4JgpQT8qbJY7dDfUM75oL3zVLJlU51Es=,
   # which is the base64 SHA-256 of these bytes (checked with openssl). The
-  # release's in-toto/Sigstore statement was NOT read for 37.0 and no Sigstore
-  # signature was verified.
+  # SECOND WITNESS, the release's own SLSA statement
+  # protobuf-37.0.bazel.tar.gz.intoto.jsonl (a Sigstore bundle, in-toto
+  # statement, SLSA provenance v1): `cosign verify-blob-attestation
+  # --new-bundle-format --bundle protobuf-37.0.bazel.tar.gz.intoto.jsonl --type
+  # slsaprovenance1 --certificate-identity
+  # https://github.com/bazel-contrib/.github/.github/workflows/release_ruleset.yaml@refs/tags/v7.7.0
+  # --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  # protobuf-37.0.bazel.tar.gz` printed "Verified OK" on 2026-12-12 against the
+  # file whose shasum -a 256 is the hex below, so the statement's subject digest
+  # equals these bytes. ⛔ NOT VERIFIED: that the signing workflow (the
+  # bazel-contrib reusable release workflow, called from the protobuf release)
+  # is trustworthy, nor what the provenance says about the build inputs.
   sha256 = {
     "37.0" = "d1d9b86d029c772cf8260a504fca9b258edd0df50cef9a0bdf354b265539d44b"
     "36.2" = "9ce44c3890ee93f8f403db2198ebd711fcf8beae3d13f18a36f5bc1458748f40"

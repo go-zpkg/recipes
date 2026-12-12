@@ -42,6 +42,11 @@ distributable {
     # 4.5.1: 766204 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 4.5.1`; equals the sdist's sha256 in pypi.org/pypi/filelock/4.5.1/json.
     "4.5.1" = "12898bdcbcf55f9e8aaca891edb9d8005cec14e6526e5f8e76d35046e168d405"
+
+    # 4.5.2: 767287 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 4.5.2`; equals the sdist's sha256 in pypi.org/pypi/filelock/4.5.2/json
+    # (same host as the file: consistency, not an independent witness).
+    "4.5.2" = "746171db62cdb82528ce0e20ba18bbc50b221cd46b65b124c78acca04fdae391"
   }
 }
 

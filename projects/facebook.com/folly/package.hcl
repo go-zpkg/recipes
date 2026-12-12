@@ -52,6 +52,15 @@ distributable {
     # 2026.11.30.00: 5940066 bytes, recorded 2026-11-30 with `zpkb sourcepin
     # --version 2026.11.30.00` (generated tag archive, pinned not built).
     "2026.11.30.00" = "38b3f75741595be23eb136e88bd888ada29efa860c94927e1b3d43514b9706f3"
+
+    # 2026.12.07.00: 6022693 bytes, recorded 2026-12-12 with `zpkb sourcepin
+    # --version 2026.12.07.00` (generated tag archive, pinned not built). A
+    # third party's record agrees: Homebrew's formula API for `folly` 2026.12.07.00
+    # lists checksum c34623572c60..., for the same tag archive under
+    # github.com/meta/folly (GitHub redirects facebook/folly there; the bytes
+    # fetched from the facebook/folly URL equal it). Homebrew records the digest
+    # it saw; it is not a signature by the project.
+    "2026.12.07.00" = "c34623572c60801282a6fd5ef46c5915e6680ed6ec3677fce356dcd71052126e"
   }
 }
 

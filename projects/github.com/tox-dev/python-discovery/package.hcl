@@ -46,6 +46,11 @@ distributable {
     # 1.9.11: 154872 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 1.9.11`; equals the sdist's sha256 in pypi.org/pypi/python-discovery/1.9.11/json.
     "1.9.11" = "08c3b3f48ddd712f537bd7b85998529fadcc258102aaa859f2f9fcc8ee3d479e"
+
+    # 1.9.12: 156644 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 1.9.12`; equals the sdist's sha256 in pypi.org/pypi/python-discovery/1.9.12/json
+    # (same host as the file: consistency, not an independent witness).
+    "1.9.12" = "93619c779007782b254b76b3c1015707534eea8fc06e0a4a2ca9140c80671b4e"
   }
 }
 

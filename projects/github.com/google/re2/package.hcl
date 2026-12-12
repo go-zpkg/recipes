@@ -30,19 +30,32 @@ distributable {
   url              = "https://github.com/google/re2/releases/download/{{version.tag}}/re2-{{version.tag}}.zip"
   strip-components = 1
 
-  # Fetched with `zpkb sourcepin` (457594 bytes). The project publishes no
-  # signature and no checksum file. SECOND WITNESS: the Bazel Central Registry
-  # records "sha256-x7Gnp8aNLXz400PcVmVcG1qMiq3twBfbRT1MHYkTuEQ=" for the same URL
-  # in modules/re2/2025-11-05/source.json; that base64 decodes to the hex below.
-  #
-  # The pin is keyed by the NORMALISED version (2025.11.05, which `versions`
-  # prints), while the URL uses the raw tag (2025-11-05): `lint
+  # The pin is keyed by the NORMALISED version (2026.12.08, which `versions`
+  # prints), while the URL uses the raw tag (2026-12-08): `lint
   # --check-newest-pinned` refused the dashed key.
   #
-  # ⛔ WHAT THAT PROVES: the registry is a third party's record of the digest it
-  # saw, not a signature by the project. It agrees with the bytes fetched here.
+  # 2026.12.08 (fetched with `zpkb sourcepin` 2026-12-12, 459260 bytes): the
+  # release carries a Sigstore bundle for the exact zip,
+  # re2-2026-12-08.zip.sigstore.json. `cosign verify-blob --new-bundle-format
+  # --bundle re2-2026-12-08.zip.sigstore.json --certificate-identity-regexp
+  # '^https://github.com/google/re2/' --certificate-oidc-issuer
+  # https://token.actions.githubusercontent.com re2-2026-12-08.zip` printed
+  # "Verified OK". The certificate's identity (SAN) is
+  # https://github.com/google/re2/.github/workflows/release.yml@refs/heads/main,
+  # issuer https://token.actions.githubusercontent.com (GitHub Actions OIDC),
+  # valid 2026-12-08 06:13:17 to 06:23:17 GMT. ⛔ NOT VERIFIED: that the
+  # workflow itself is trustworthy; the signature shows the zip was produced by
+  # that workflow of the google/re2 repository, nothing more.
+  #
+  # 2025.11.05 (457594 bytes): that release published no signature and no
+  # checksum file. The witness is the Bazel Central Registry, which records
+  # "sha256-x7Gnp8aNLXz400PcVmVcG1qMiq3twBfbRT1MHYkTuEQ=" for the same URL in
+  # modules/re2/2025-11-05/source.json; that base64 decodes to the hex below. A
+  # registry is a third party's record of the digest it saw, not a signature by
+  # the project. It agrees with the bytes fetched here.
   sha256 = {
     "2025.11.05" = "c7b1a7a7c68d2d7cf8d343dc56655c1b5a8c8aadedc017db453d4c1d8913b844"
+    "2026.12.08" = "866fad5c34d073a37002a21835a9b29db63e7d473386248bb5c61bc2547fc548"
   }
 }
 
