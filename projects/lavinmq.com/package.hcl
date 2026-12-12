@@ -41,6 +41,17 @@ versions {
     # 56f20726d5d117f18ee8fbb317616ec96f59afe82e22bf35b2ce6db8da6976ef).
     # `sources` is one list for every version, so moving lz4 to 7683d53a would
     # break 2.11.x; pin 2.12.x together with that move.
+    #
+    # NO PER-VERSION `sources` IN zpkb (read 2026-12-13 at go-zpkg/zpkb main
+    # 3f3fca4, build/runner.go: extraSourcesOf :973 applies every entry to every
+    # build; oneSource :871 reads only url, ref, sha256, sha, strip-components,
+    # extract, platforms and dest, with no version condition; pinnedDigest :1101
+    # takes a digest or a version-keyed map and REFUSES a version the map lacks,
+    # it does not skip the entry; the url can only vary through {{version.*}}
+    # tokens, and the lz4 commit is not derivable from the version). So there is
+    # no construct that gives 2.12.x another lz4 than 2.11.x. Ways out: a zpkb
+    # change (a version condition on a source entry), or dropping the 2.11.x pins
+    # and moving lz4 for good.
     "/^v?2\\.12\\.[01]$/",
   ]
 }

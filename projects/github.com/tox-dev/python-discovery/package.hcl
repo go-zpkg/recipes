@@ -50,6 +50,17 @@ distributable {
     # 1.9.12: 156644 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 1.9.12`; equals the sdist's sha256 in pypi.org/pypi/python-discovery/1.9.12/json
     # (same host as the file: consistency, not an independent witness).
+    # WITNESS: PyPI serves a PEP 740 attestation for this sdist
+    # (pypi.org/integrity/python-discovery/1.9.12/python_discovery-1.9.12.tar.gz/provenance;
+    # Trusted Publisher tox-dev/python-discovery, release.yaml, environment release).
+    # Rebuilt as a Sigstore bundle, `cosign verify-blob-attestation
+    # --new-bundle-format --type https://docs.pypi.org/attestations/publish/v1
+    # --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    # --certificate-identity-regexp '^https://github.com/tox-dev/python-discovery/'`
+    # printed "Verified OK" on 2026-12-13 against the file with this digest.
+    # Certificate identity:
+    # https://github.com/tox-dev/python-discovery/.github/workflows/release.yaml@refs/tags/1.9.12.
+    # NOT VERIFIED: that the workflow is trustworthy.
     "1.9.12" = "93619c779007782b254b76b3c1015707534eea8fc06e0a4a2ca9140c80671b4e"
   }
 }

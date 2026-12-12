@@ -46,6 +46,17 @@ distributable {
     # 4.5.2: 767287 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 4.5.2`; equals the sdist's sha256 in pypi.org/pypi/filelock/4.5.2/json
     # (same host as the file: consistency, not an independent witness).
+    # WITNESS: PyPI serves a PEP 740 attestation for this sdist
+    # (pypi.org/integrity/filelock/4.5.2/filelock-4.5.2.tar.gz/provenance;
+    # Trusted Publisher tox-dev/filelock, release.yaml, environment release).
+    # Rebuilt as a Sigstore bundle, `cosign verify-blob-attestation
+    # --new-bundle-format --type https://docs.pypi.org/attestations/publish/v1
+    # --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    # --certificate-identity-regexp '^https://github.com/tox-dev/filelock/'`
+    # printed "Verified OK" on 2026-12-13 against the file with this digest.
+    # Certificate identity:
+    # https://github.com/tox-dev/filelock/.github/workflows/release.yaml@refs/tags/4.5.2.
+    # NOT VERIFIED: that the workflow is trustworthy.
     "4.5.2" = "746171db62cdb82528ce0e20ba18bbc50b221cd46b65b124c78acca04fdae391"
   }
 }

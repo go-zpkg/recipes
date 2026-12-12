@@ -43,9 +43,12 @@ distributable {
   # "Verified OK". The certificate's identity (SAN) is
   # https://github.com/google/re2/.github/workflows/release.yml@refs/heads/main,
   # issuer https://token.actions.githubusercontent.com (GitHub Actions OIDC),
-  # valid 2026-12-08 06:13:17 to 06:23:17 GMT. ⛔ NOT VERIFIED: that the
-  # workflow itself is trustworthy; the signature shows the zip was produced by
-  # that workflow of the google/re2 repository, nothing more.
+  # valid 2026-12-08 06:13:17 to 06:23:17 GMT. ⛔ THE SIGNATURE COMES FROM A
+  # refs/heads/main RUN, NOT FROM THE TAG: it does not bind the tag name
+  # (verification fails with --certificate-github-workflow-ref
+  # refs/tags/2026-12-08). ⛔ NOT VERIFIED: that the workflow itself is
+  # trustworthy; the signature shows the zip was produced by that workflow of
+  # the google/re2 repository on main, nothing more.
   #
   # 2025.11.05 (457594 bytes): that release published no signature and no
   # checksum file. The witness is the Bazel Central Registry, which records
