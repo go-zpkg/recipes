@@ -208,6 +208,11 @@ distributable {
   # statement rather than a second download of the same bytes.
   sha256 = {
     "3.15.2" = "8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de"
+    # 3.15.3 (26246652 bytes, 2026-12-12): `zpkb sourcepin` and the SHA-256
+    # column of the "XZ compressed source tarball" row on
+    # python.org/downloads/release/python-3153/ agree (same rung as 3.15.2; the
+    # .sigstore bundle was not verified, no sigstore client on the machine).
+    "3.15.3" = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
   }
 }
 

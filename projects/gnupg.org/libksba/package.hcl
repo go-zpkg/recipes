@@ -35,6 +35,10 @@ distributable {
   # Checked when the digest was recorded, not at every build.
   sha256 = {
     "1.9.1" = "9afdd398b4a076735e1e7fd29c7f6e7670b6c382aee2d3a55aa937b283f43e5b"
+    # 1.9.2 (768283 bytes, 2026-12-12): `zpkb sourcepin --sig auto` verified
+    # the .sig, signed 2026-12-07T16:20:23Z by the same key 6DAA6E64…3ADA, key
+    # file gnupg.org/signature_key.asc, fingerprint from signature_key.html.
+    "1.9.2" = "c7e7cf0fa8c556bcd80758bf2dc842bc023fd07461ea684789029db4252c1122"
   }
 }
 

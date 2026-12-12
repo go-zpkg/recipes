@@ -78,14 +78,17 @@ distributable {
   # is not claimed as one. The pin is a TWO-PATH CONFIRMATION instead: the
   # sha256 go.dev's own download index (https://go.dev/dl/?mode=json, kind
   # "source") publishes for the file, and what shasum computed over a fetch from
-  # go.dev/dl and a second, independent fetch from dl.google.com/go.
+  # go.dev/dl and a second fetch from dl.google.com/go. ⚠ All three are Google:
+  # the same vendor serving the same bytes, so this is consistency across
+  # paths, NOT an independent witness, and nothing is signed or anchored.
   sha256 = {
     "1.27.4" = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099"
 
     # 1.27.5: 35216288 bytes, recorded 2026-12-12 with `zpkb sourcepin
-    # --version 1.27.5`. Same two paths as 1.27.4: the digest equals the
-    # "source" entry of https://go.dev/dl/?mode=json, and a second fetch from
-    # dl.google.com/go gives it too. Not anchored by a signature (see above).
+    # --version 1.27.5`. The digest equals the "source" entry of
+    # https://go.dev/dl/?mode=json, and a second fetch from dl.google.com/go
+    # gives it too. Same vendor throughout (Google), not independent, and not
+    # anchored by a signature (see above).
     "1.27.5" = "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779"
   }
 }

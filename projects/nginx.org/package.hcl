@@ -67,9 +67,10 @@ distributable {
   #   tarball      nginx.org
   #
   # VERIFIED with `zpkb sourcepin --sig auto --key pluknet.key --fingerprint …`
-  # (v0.92.0), no keyserver asked, and confirmed by a second, independent
-  # fetch-and-hash. The tarball, the signature and the key come from ONE host,
-  # so this chain does not survive nginx.org being compromised.
+  # (v0.92.0), no keyserver asked, and compared with a second fetch-and-hash
+  # from the same host (consistency, not an independent witness). The tarball,
+  # the signature and the key come from ONE host, so this chain does not
+  # survive nginx.org being compromised.
   sha256 = {
     "1.31.9" = "a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad"
 
