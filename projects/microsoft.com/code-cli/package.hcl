@@ -63,6 +63,13 @@ distributable {
     # 1.149.0: 92414465 bytes, recorded 2026-12-03 with `zpkb sourcepin
     # --version 1.149.0` (GitHub's tag archive, no signature; single fetch).
     "1.149.0" = "68688ec02f219a7be9e1ba6fc89d1f5892f8cc04df5be716aec6d0116dbf4e02"
+
+    # 1.150.0: 93437851 bytes, recorded 2026-12-12 with `zpkb sourcepin
+    # --version 1.150.0` (GitHub's tag archive). A third party's record agrees:
+    # Homebrew's formula API for `code-cli` 1.150.0 lists checksum 37db3a563d4b...
+    # for the same URL. Homebrew records the digest it saw; it is not a
+    # signature by the project.
+    "1.150.0" = "37db3a563d4bf30d756377cdd7cc0ca89afa459bacddbd97093344e157ee9159"
   }
 }
 

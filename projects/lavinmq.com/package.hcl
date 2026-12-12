@@ -34,7 +34,14 @@ versions {
     # 2.12.0's shard.lock locks lz4 at 7683d53a, but `sources` below fetches
     # 0015e74e (the 2.11.x lock), so building 2.12.0 would use the wrong shard.
     # Re-read shard.lock, update `sources`, then pin 2.12.0 and drop this line.
-    "/^v?2\\.12\\.0$/",
+    #
+    # 2.12.1 (read 2026-12-12 at tag v2.12.1) has the same shard.lock: lz4 at
+    # 7683d53a, so it is held back for the same reason although its tag archive
+    # digest is known (Homebrew's formula API and `zpkb sourcepin` both give
+    # 56f20726d5d117f18ee8fbb317616ec96f59afe82e22bf35b2ce6db8da6976ef).
+    # `sources` is one list for every version, so moving lz4 to 7683d53a would
+    # break 2.11.x; pin 2.12.x together with that move.
+    "/^v?2\\.12\\.[01]$/",
   ]
 }
 
