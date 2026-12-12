@@ -25,7 +25,14 @@ distributable {
 
   # 75559 bytes. The local hash, fastapi.metacpan.org/v1/release/YAML-Tiny and
   # authors/id/E/ET/ETHER/CHECKSUMS agree; same host as the archive.
+  #
+  # 1.78: 75887 bytes, recorded 2026-12-12 with `zpkb sourcepin`; equals the
+  # sha256 in authors/id/E/ET/ETHER/CHECKSUMS (YAML-Tiny-1.78.tar.gz) and the
+  # checksum_sha256 of fastapi.metacpan.org/v1/release/YAML-Tiny. Same CPAN
+  # host family as the archive: consistency, not a signature. The
+  # CHECKSUMS.sig was not verified.
   sha256 = {
+    "1.78" = "b6675c2a8a07bc0e82e3b2626ceb17b55e1329f29802de7a5149dd26ab189eee"
     "1.76" = "a8d584394cf069bf8f17cba3dd5099003b097fce316c31fb094f1b1c171c08a3"
   }
 }

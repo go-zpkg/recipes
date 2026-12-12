@@ -158,7 +158,13 @@ distributable {
   # …` (zpkb v0.90.0, no keyserver) and confirmed by a second, independent
   # fetch-and-hash (`curl --fail` + `shasum -a 256`). The signature chain is in
   # provenance.note.
+  #
+  # 2.4.21: 8173615 bytes, recorded 2026-12-12 with `zpkb sourcepin --sig auto`;
+  # the .sig verifies against the same key as 2.4.20 (7082A0A5...9B246FF7,
+  # Zdenek Dohnal, github.com/zdohnal.gpg, no keyserver), signed
+  # 2026-12-08T14:16:20Z. Same rung as stated in provenance.note.
   sha256 = {
+    "2.4.21" = "7ec48cf2a818266a31f8c38cb4c986c689f7776605de83b352a55e7281bea70f"
     "2.4.20" = "ab4d9cd7f3e58060091d2b24972223d6401675f11c49b65abf4f6ef31dea22ff"
   }
 }

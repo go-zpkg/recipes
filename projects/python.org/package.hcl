@@ -109,8 +109,9 @@ dependencies = {
 # absent from the map is refused, not fetched unverified", schema/
 # package.schema.json's own words on the field).
 #
-# ⭐ AND THAT ANSWER IS NOW IN PLACE: the `sha256` block below pins 3.15.2, so
-# a build of any other version is REFUSED rather than fetched unverified. The
+# ⭐ AND THAT ANSWER IS NOW IN PLACE: the `sha256` block below pins 3.15.2 and
+# 3.15.3, so a build of any other version is REFUSED rather than fetched
+# unverified. The
 # ignore list is no longer the only thing standing between this recipe and a
 # tarball from 1991 — it is now the thing that keeps `zpkb versions` readable.
 #

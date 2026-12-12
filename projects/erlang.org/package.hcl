@@ -39,6 +39,11 @@ distributable {
   # Every asset also has a .sigstore bundle beside it; the Sigstore bundles
   # were NOT verified (that needs cosign).
   sha256 = {
+    # 29.2: 107070042 bytes, recorded 2026-12-12 with `zpkb sourcepin
+    # --version 29.2`; equals the otp_src_29.2.tar.gz line of the release's own
+    # SHA256.txt (same GitHub release: consistency, not an independent
+    # witness). Sigstore bundle not verified (no sigstore tooling here).
+    "29.2"      = "b5d2a40c3503c0f2e930e69eb349b50cdf6a52dbcbc56c7efc8c0942dd27d0b1"
     # 29.1.3: 106930208 bytes, recorded 2026-11-24 with `zpkb sourcepin
     # --version 29.1.3`; equals line 3 of the release's own SHA256.txt
     # (otp_src_29.1.3.tar.gz). Sigstore bundle not verified.

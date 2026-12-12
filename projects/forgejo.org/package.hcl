@@ -43,7 +43,12 @@ distributable {
   # that fingerprint, no keyserver search. Signed 2026-11-18T18:32:50Z.
   # Detached signature:
   #   https://codeberg.org/forgejo/forgejo/releases/download/v17.0.2/forgejo-src-17.0.2.tar.gz.asc
+  #
+  # 17.0.3: 53867567 bytes, recorded 2026-12-12 with `zpkb sourcepin --sig auto
+  # --version 17.0.3`; the .asc verifies against the same key
+  # (EB114F5E6C0DC2BCDD183550A4B61A2DC5923710, signed 2026-12-10T13:25:50Z).
   sha256 = {
+    "17.0.3" = "0d280c62a81afe013526093d5189e343453b983493374f9f6f10d820115ebdda"
     "17.0.2" = "5b08f6c24819aeb62b80f2f50f989cfcdfde0a8887f66438cbf32b556b1b6efb"
   }
 }

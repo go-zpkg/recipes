@@ -59,6 +59,13 @@ distributable {
     # 8.4.1`; the registry's dist.shasum / signatures were NOT checked; single
     # fetch from one host.
     "8.4.1" = "1a7ff4fa1510ecd20b79749ec72566ff2f3e2f83c2c139235f6861ab139be430"
+
+    # 8.4.2: 641092 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+    # 8.4.2`; the registry's dist.shasum 8ef4081dba81f807dd3cba387f65cb9b802b4fb3
+    # (registry.npmjs.org/vite/8.4.2) is the SHA-1 of these bytes. One host
+    # (consistency, not an independent witness); registry signatures and the
+    # SLSA attestation were NOT verified.
+    "8.4.2" = "b5b11206a57709faf460c32d1819f8fb9fe88dd4099d407720a9ee2d7e821dfc"
   }
 }
 

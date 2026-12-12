@@ -58,6 +58,13 @@ distributable {
   # witness is a published checksum on the project's own host, which proves the
   # two hosts agree, not that the author signed.
   sha256 = {
+    # 1.6.3: 4117514 bytes, recorded 2026-12-12 with `zpkb sourcepin` from the
+    # GitHub asset. The website copy (www.freetds.org/files/stable/) has the
+    # same sha256, and its published freetds-1.6.3.tar.bz2.md5 =
+    # 91a8323a0ce9553e7b596b037286ee1a is the md5 of these bytes. No signature
+    # (no .asc); a second host and a published checksum agreeing, not a
+    # signature.
+    "1.6.3" = "6024d5b8800fffc37dea0ef9ae7cc822ec3f8071cfb799a24ae9e77a8aa6b68a"
     "1.5.22" = "b31cbc50f9e2ad4adf8dd3958807e4e7b8f4e588b080f8dbddbe465ceefb9231"
     # 1.6: one fetch with `zpkb sourcepin` from the GitHub release asset (4117808
     # bytes); no second host or signature was checked for this version.
