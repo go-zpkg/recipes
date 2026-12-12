@@ -65,7 +65,12 @@ distributable {
   # (boost_1_92_0.tar.gz.json, field "sha256", next to the archive) names the
   # same value, which is the second, independent source. The archive is
   # unsigned.
+  #
+  # 1.93.0: 273155331 bytes, recorded 2026-12-12 with `zpkb sourcepin`; equals
+  # the "sha256" field of boost_1_93_0.tar.gz.json on archives.boost.io (same
+  # vendor host: consistency, not an independent witness). Unsigned.
   sha256 = {
+    "1.93.0" = "63439228b95bae035ca1c61c3e30fce9d85ffd1adb3ccb759ef99f017b9aa9c2"
     "1.92.0" = "c4a3b310ddd2472416e091067166b0713be97c63f38c212c484ada022fd296ce"
   }
 }
