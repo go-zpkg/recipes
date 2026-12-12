@@ -44,7 +44,15 @@ distributable {
   # the Sigstore signature and certificate chain over it were NOT verified, so
   # it is a statement the project published next to the file, not a verified
   # signature. The registry is a third party's record of the digest it saw.
+  #
+  # 37.0: 7693516 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
+  # 37.0`. The Bazel Central Registry (modules/protobuf/37.0/source.json, a
+  # third party's record) holds integrity sha256-0dm4bQKcdyz4JgpQT8qbJY7dDfUM75oL3zVLJlU51Es=,
+  # which is the base64 SHA-256 of these bytes (checked with openssl). The
+  # release's in-toto/Sigstore statement was NOT read for 37.0 and no Sigstore
+  # signature was verified.
   sha256 = {
+    "37.0" = "d1d9b86d029c772cf8260a504fca9b258edd0df50cef9a0bdf354b265539d44b"
     "36.2" = "9ce44c3890ee93f8f403db2198ebd711fcf8beae3d13f18a36f5bc1458748f40"
   }
 }

@@ -111,9 +111,9 @@ dependencies = {
 #
 # ⭐ AND THAT ANSWER IS NOW IN PLACE: the `sha256` block below pins 3.15.2 and
 # 3.15.3, so a build of any other version is REFUSED rather than fetched
-# unverified. The
-# ignore list is no longer the only thing standing between this recipe and a
-# tarball from 1991 — it is now the thing that keeps `zpkb versions` readable.
+# unverified. The ignore list is no longer the only thing standing between this
+# recipe and a tarball from 1991 — it is now the thing that keeps `zpkb
+# versions` readable.
 #
 # ⚠ `ignore` REPLACES upstream's rather than extending it — an overlay list
 # does not merge (recipefile/overridden_test.go: "a list must replace") — so
