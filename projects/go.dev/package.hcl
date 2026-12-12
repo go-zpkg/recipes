@@ -5,7 +5,7 @@
 # where the source comes from, what it is bootstrapped with, and how it is built
 # (go-zpkg/packages#440 step 1).
 #
-# ⛔ WRITTEN FROM GO'S OWN FILES (go-zpkg/packages#431), at 1.27.4.
+# ⛔ WRITTEN FROM GO'S OWN FILES (go-zpkg/packages#431), at 1.27.4; 1.27.5 adds only its source digest.
 #
 # ⭐⭐ THE CARRYING FACT: GO CANNOT BUILD ITSELF FROM NOTHING. src/make.bash:67
 # "GOROOT_BOOTSTRAP: A working Go tree >= Go 1.24.6" and :74 `bootgo=1.24.6`
@@ -83,6 +83,10 @@ distributable {
   # paths, NOT an independent witness, and nothing is signed or anchored.
   sha256 = {
     "1.27.4" = "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099"
+    # 35216288 bytes. Same two-path confirmation as 1.27.4: go.dev/dl/?mode=json
+    # (kind "source") lists it, and shasum over fetches from go.dev/dl and from
+    # dl.google.com/go both print it.
+    "1.27.5" = "72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779"
 
     # 1.27.5: 35216288 bytes, recorded 2026-12-12 with `zpkb sourcepin
     # --version 1.27.5`. The digest equals the "source" entry of
