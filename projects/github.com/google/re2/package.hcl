@@ -37,10 +37,12 @@ distributable {
   # 2026.12.08 (fetched with `zpkb sourcepin` 2026-12-12, 459260 bytes): the
   # release carries a Sigstore bundle for the exact zip,
   # re2-2026-12-08.zip.sigstore.json. `cosign verify-blob --new-bundle-format
-  # --bundle re2-2026-12-08.zip.sigstore.json --certificate-identity-regexp
-  # '^https://github.com/google/re2/' --certificate-oidc-issuer
-  # https://token.actions.githubusercontent.com re2-2026-12-08.zip` printed
-  # "Verified OK". The certificate's identity (SAN) is
+  # --bundle re2-2026-12-08.zip.sigstore.json --certificate-identity
+  # https://github.com/google/re2/.github/workflows/release.yml@refs/heads/main
+  # --certificate-github-workflow-repository google/re2
+  # --certificate-oidc-issuer https://token.actions.githubusercontent.com
+  # re2-2026-12-08.zip` printed "Verified OK" (re-run with these exact flags
+  # 2026-12-13). The certificate's identity (SAN) is
   # https://github.com/google/re2/.github/workflows/release.yml@refs/heads/main,
   # issuer https://token.actions.githubusercontent.com (GitHub Actions OIDC),
   # valid 2026-12-08 06:13:17 to 06:23:17 GMT. ⛔ THE SIGNATURE COMES FROM A

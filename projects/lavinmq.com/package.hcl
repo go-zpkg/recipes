@@ -44,8 +44,9 @@ versions {
     #
     # NO PER-VERSION `sources` IN zpkb (read 2026-12-13 at go-zpkg/zpkb main
     # 3f3fca4, build/runner.go: extraSourcesOf :973 applies every entry to every
-    # build; oneSource :871 reads only url, ref, sha256, sha, strip-components,
-    # extract, platforms and dest, with no version condition; pinnedDigest :1101
+    # build; oneSource :871 reads url, ref, sha256, sha, strip-components and
+    # extract, and extraSourcesOf :973 reads platforms and dest, with no
+    # version condition in either; pinnedDigest :1101
     # takes a digest or a version-keyed map and REFUSES a version the map lacks,
     # it does not skip the entry; the url can only vary through {{version.*}}
     # tokens, and the lz4 commit is not derivable from the version). So there is

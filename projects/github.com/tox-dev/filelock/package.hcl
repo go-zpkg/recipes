@@ -52,7 +52,8 @@ distributable {
     # Rebuilt as a Sigstore bundle, `cosign verify-blob-attestation
     # --new-bundle-format --type https://docs.pypi.org/attestations/publish/v1
     # --certificate-oidc-issuer https://token.actions.githubusercontent.com
-    # --certificate-identity-regexp '^https://github.com/tox-dev/filelock/'`
+    # --certificate-identity https://github.com/tox-dev/filelock/.github/workflows/release.yaml@refs/tags/4.5.2
+    # --certificate-github-workflow-repository tox-dev/filelock`
     # printed "Verified OK" on 2026-12-13 against the file with this digest.
     # Certificate identity:
     # https://github.com/tox-dev/filelock/.github/workflows/release.yaml@refs/tags/4.5.2.
