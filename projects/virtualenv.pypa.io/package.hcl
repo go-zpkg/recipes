@@ -53,6 +53,17 @@ distributable {
     # 21.17.5: 3065617 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 21.17.5`; equals the sdist's sha256 in pypi.org/pypi/virtualenv/21.17.5/json
     # (same host as the file: consistency, not an independent witness).
+    # WITNESS: PyPI serves a PEP 740 attestation for this sdist
+    # (pypi.org/integrity/virtualenv/21.17.5/virtualenv-21.17.5.tar.gz/provenance;
+    # Trusted Publisher pypa/virtualenv, release.yaml, environment release).
+    # Rebuilt as a Sigstore bundle, `cosign verify-blob-attestation
+    # --new-bundle-format --type https://docs.pypi.org/attestations/publish/v1
+    # --certificate-oidc-issuer https://token.actions.githubusercontent.com
+    # --certificate-identity-regexp '^https://github.com/pypa/virtualenv/'`
+    # printed "Verified OK" on 2026-12-13 against the file with this digest.
+    # Certificate identity:
+    # https://github.com/pypa/virtualenv/.github/workflows/release.yaml@refs/tags/21.17.5.
+    # NOT VERIFIED: that the workflow is trustworthy.
     "21.17.5" = "b72bad7321b6ef64c933d54c6249b6f1b33b5e69739a70426046f01dcc102622"
   }
 }
