@@ -69,12 +69,20 @@ dependencies = {
 #      recomputed locally from the archive (`openssl dgst -sha3-256`) and equal.
 # ⚠ The page and the archive are one host: continuity, not independence. The
 # project publishes no signature.
+#
+# 3.55.0: 3418982 bytes, read 2026-12-12, same two witnesses: `zpkb sourcepin`
+# gives the sha256 below, and the download page's CSV manifest line
+# `PRODUCT,3.55.0,2026/sqlite-autoconf-3550000.tar.gz,3418982,…` names SHA3-256
+# 21ba795069fe2197759d1622c281c299e1953c6640c327bc5604e2b0a8367a27, recomputed
+# locally from the archive (`openssl dgst -sha3-256`) and equal. Same one-host
+# caveat as above.
 distributable = [
   {
     url              = "https://sqlite.org/2026/sqlite-autoconf-{{version.major}}{{version.minor}}0{{version.patch}}00.tar.gz"
     strip-components = 1
     sha256 = {
       "3.54.1" = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      "3.55.0" = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     }
   },
   {
@@ -82,6 +90,7 @@ distributable = [
     strip-components = 1
     sha256 = {
       "3.54.1" = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      "3.55.0" = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     }
   },
   {
@@ -89,6 +98,7 @@ distributable = [
     strip-components = 1
     sha256 = {
       "3.54.1" = "926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e"
+      "3.55.0" = "1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8"
     }
   },
 ]

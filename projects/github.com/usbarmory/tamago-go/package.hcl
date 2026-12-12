@@ -51,8 +51,9 @@ distributable {
 
   # 35583577 bytes. ⚠ NOT SIGNED: a generated archive has no signature and the
   # project publishes no checksum for it. The digest was computed over a fetch
-  # from github.com and confirmed by a second, independent fetch from
-  # codeload.github.com (identical).
+  # from github.com and compared with a second fetch from codeload.github.com
+  # (identical). Both are GitHub, the same vendor serving the same bytes: that
+  # is consistency, not an independent witness.
   sha256 = {
     "1.27.4" = "3f40fe87451a49b0bc0d8f73afe9a21de7ca9dc0237efc2b2ea13b636bc2ae9d"
 

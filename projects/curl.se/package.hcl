@@ -176,6 +176,11 @@ distributable {
   # signature chain is in provenance.note.
   sha256 = {
     "8.23.0" = "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5"
+    # 8.24.0 (3043492 bytes, 2026-12-12): `zpkb sourcepin --sig auto` verified
+    # curl-8.24.0.tar.xz.asc, signed 2026-12-09T06:47:27Z by 27EDEAF22F3ABCEB50DB9A125CC908FDB71E12C2
+    # (Daniel Stenberg), the same key and chain as provenance.note (mykey.asc
+    # from daniel.haxx.se, fingerprint from daniel.haxx.se/address.html).
+    "8.24.0" = "fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4b174"
   }
 }
 

@@ -81,6 +81,8 @@ distributable {
   # absent from this map is refused, not fetched unverified.
   sha256 = {
     "3.15.2" = "8b5536d280142ecf6cdfe15d12a21ba1c65e300bbf7b28a8d0cdb849575797de"
+    # 3.15.3: the same tarball and digest as python.org (see there).
+    "3.15.3" = "56662f9aa410e0477977b21dcda5f81884e5e0083c915e7259d2f4ccde4fb1a8"
   }
 }
 

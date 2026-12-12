@@ -111,6 +111,13 @@ distributable {
   # provenance.note.
   sha256 = {
     "1.16.4" = "d08b05526c2cb7966a5fb79210d6112b1aca3d135f315c1b302e14b4b0297dac"
+    # 1.16.6 (1126320 bytes, 2026-12-12): `zpkb sourcepin --sig auto` verified
+    # dbus-1.16.6.tar.xz.asc, signed 2026-12-04T13:49:20Z by
+    # DA98F25C0871C49A59EAFF2C4DE8FF2A63C7CC90 (Simon McVittie), the key and
+    # the same weaker fingerprint rung as provenance.note (key file from
+    # keyserver.ubuntu.com; gitlab.freedesktop.org/smcv.gpg alone does not hold
+    # the signing subkey). A second `curl` + `shasum -a 256` gave the same digest.
+    "1.16.6" = "b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a"
   }
 }
 
