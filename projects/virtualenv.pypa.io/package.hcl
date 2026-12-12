@@ -59,7 +59,8 @@ distributable {
     # Rebuilt as a Sigstore bundle, `cosign verify-blob-attestation
     # --new-bundle-format --type https://docs.pypi.org/attestations/publish/v1
     # --certificate-oidc-issuer https://token.actions.githubusercontent.com
-    # --certificate-identity-regexp '^https://github.com/pypa/virtualenv/'`
+    # --certificate-identity https://github.com/pypa/virtualenv/.github/workflows/release.yaml@refs/tags/21.17.5
+    # --certificate-github-workflow-repository pypa/virtualenv`
     # printed "Verified OK" on 2026-12-13 against the file with this digest.
     # Certificate identity:
     # https://github.com/pypa/virtualenv/.github/workflows/release.yaml@refs/tags/21.17.5.
