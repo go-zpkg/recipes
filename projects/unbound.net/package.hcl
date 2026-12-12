@@ -40,6 +40,14 @@ distributable {
   #     and its fingerprint compared with the page's. No keyserver was asked.
   sha256 = {
     "1.26.2" = "d8ee7aa6bbb3ff1be7d9e57637d0d0ec2f18273a8efff1a0afe2c665858b96f7"
+
+    # 1.26.3: 6943431 bytes, signed 2026-12-09, recorded 2026-12-12 with
+    # `zpkb sourcepin --sig auto` against the same G2 key (fingerprint
+    # 2310 1869 0C4D 903E F419 146A A144 323D EAAC DF45, key file from
+    # nlnetlabs.nl/downloads/keys/releases-g2.asc, fingerprint as published on
+    # nlnetlabs.nl/signing-keys; no keyserver). unbound-1.26.3.tar.gz.sha256
+    # beside the tarball says the same digest.
+    "1.26.3" = "9a5d920d9bfbfda561a9e14fad286f3d76906d037c5a152c75c895539da5df04"
   }
 }
 

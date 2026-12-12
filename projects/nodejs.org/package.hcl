@@ -55,6 +55,11 @@ distributable {
     # from the same key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 (signed
     # 2026-12-01), the key file taken from nodejs/release-keys.
     "26.14.0" = "41986f2c0cca26730f1861865b4f2ef51b15abc16865f564ca20f87010aad622"
+    # 26.15.0 (63666620 bytes, `zpkb sourcepin --version 26.15.0`): line 24 of
+    # v26.15.0/SHASUMS256.txt.asc, whose clear signature gpg verified as good
+    # from the same key 5BE8A3F6C8A5C01D106C0AD820B1A390B168D356 (signed
+    # 2026-12-09), the key file taken from nodejs/release-keys.
+    "26.15.0" = "b41e7fba2d7ecb25d3a6155bb6a4308023ac1df783e05ae078d3e24340235f4b"
   }
 }
 

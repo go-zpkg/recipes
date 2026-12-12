@@ -55,6 +55,11 @@ distributable {
   # codeload.github.com (identical).
   sha256 = {
     "1.27.4" = "3f40fe87451a49b0bc0d8f73afe9a21de7ca9dc0237efc2b2ea13b636bc2ae9d"
+
+    # 1.27.5: 35644704 bytes, recorded 2026-12-12 with `zpkb sourcepin
+    # --version 1.27.5`. Not signed; a second fetch from codeload.github.com
+    # gives the same digest.
+    "1.27.5" = "c6bf37d298ede8f1c3c95f6992b0319ed27dff7a28d8c931453f1724a5bb023b"
   }
 }
 

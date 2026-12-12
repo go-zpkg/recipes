@@ -76,6 +76,14 @@ distributable {
     # 1.31.10: 1388715 bytes, recorded 2026-11-24 with `zpkb sourcepin
     # --version 1.31.10` (one fetch; the .asc signature was not verified).
     "1.31.10" = "a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3"
+
+    # 1.31.11: 1391900 bytes, recorded 2026-12-12 with `zpkb sourcepin --sig
+    # auto`. Signed 2026-12-09 by 43387825DDB1BB97EC36BA5D007C8D7C15D87369,
+    # Roman Arutyunyan <arut@nginx.com> (a different signer from 1.31.9);
+    # key bytes https://nginx.org/keys/arut.key, listed on
+    # https://nginx.org/en/pgp_keys.html, no keyserver. Same single-host chain
+    # as 1.31.9: tarball, signature and key all come from nginx.org.
+    "1.31.11" = "70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e"
   }
 }
 
