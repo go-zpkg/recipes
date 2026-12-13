@@ -5,8 +5,12 @@ The recipes we own, consumed by
 `ZPKG_RECIPES_OVERLAY`. Where a project exists in both this tree and the pkgx
 pantry that `artifact` reads, a recipe here that stands alone (its own versions,
 distributable and build) is used whole; otherwise it is merged over the
-pantry's recipe, a key stated here replacing that key and an omitted key being
-inherited. A project absent here is resolved from that pantry alone.
+pantry's recipe. The merge is recursive: a map-valued key (`dependencies`,
+`build`, `test`) is merged key by key, so a pantry entry we do not restate
+survives (an overlay stating `dependencies: {openssl.org: ^3}` over a pantry
+`{openssl.org: ^1.1, zlib.net: ^1}` yields `{openssl.org: ^3, zlib.net: ^1}`);
+a scalar or list key stated here replaces the pantry's value whole; an omitted
+key is inherited. A project absent here is resolved from that pantry alone.
 
 ⛔ That fallback is the half that is going away, and it is why this repository
 is no longer called `pantry-overlay`: we are no longer compatible with pkgx, the
@@ -16,8 +20,13 @@ sovereign recipe set is being written
 pkgx's word rather than ours. `overlay` describes a relationship to an upstream
 that is being removed; `recipes` describes the contents, which stays true before
 and after. Of these 437 recipes, 416 stand alone and are the part that is already ours;
-the other 21 are still fragments that resolve only because upstream's recipe
-sits underneath (the list is `.fragments/`, enforced by CI).
+the other 21 are still fragments (the list is `.fragments/`, enforced by CI).
+Most of them resolve only because upstream's recipe sits underneath, but not
+all: `nvidia.com/cuda-cudart` has no upstream recipe at all (the pantry has no
+`nvidia.com` directory). For such a fragment `artifact` returns our document
+whole, and since it states no `distributable` the result has no source to
+fetch. Neither `.fragments/` nor the standalone gate detects this, because
+they judge whether a recipe is standalone, never whether upstream carries it.
 
 ⚠ Two names deliberately keep the old word, because they name somebody else's
 thing: `PantryBase` (it *is* pkgx's pantry, compiled in) and the
