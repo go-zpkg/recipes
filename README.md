@@ -3,14 +3,19 @@
 The recipes we own, consumed by
 [`go-zpkg/artifact`](https://github.com/go-zpkg/artifact) via
 `ZPKG_RECIPES_OVERLAY`. Where a project exists in both this tree and the pkgx
-pantry that `artifact` reads, a recipe here that stands alone (its own versions,
-distributable and build) is used whole; otherwise it is merged over the
-pantry's recipe. The merge is recursive: a map-valued key (`dependencies`,
-`build`, `test`) is merged key by key, so a pantry entry we do not restate
-survives (an overlay stating `dependencies: {openssl.org: ^3}` over a pantry
-`{openssl.org: ^1.1, zlib.net: ^1}` yields `{openssl.org: ^3, zlib.net: ^1}`);
-a scalar or list key stated here replaces the pantry's value whole; an omitted
-key is inherited. A project absent here is resolved from that pantry alone.
+pantry that `artifact` reads, a recipe here that stands alone (it states its own
+versions, distributable and build, or it states a `members` set, which exempts
+it from all three) is used whole; otherwise it is merged over the pantry's
+recipe. The merge is recursive, but only where both sides hold a map: a
+map-valued key such as `dependencies` is merged key by key when the pantry's
+value is a map too, so a pantry entry we do not restate survives (an overlay
+stating `dependencies: {openssl.org: ^3}` over a pantry
+`{openssl.org: ^1.1, zlib.net: ^1}` yields `{openssl.org: ^3, zlib.net: ^1}`).
+Any other pairing replaces the pantry's value whole: a scalar or a list stated
+here, and a key whose pantry value is not a map. `build` and `test` are not
+always maps (pantry `pandoc.org/crossref` states `test` as a list,
+`rust-lang.org` states `build` as an attribute). An omitted key is inherited. A
+project absent here is resolved from that pantry alone.
 
 ⛔ That fallback is the half that is going away, and it is why this repository
 is no longer called `pantry-overlay`: we are no longer compatible with pkgx, the
@@ -19,14 +24,17 @@ sovereign recipe set is being written
 [#431](https://github.com/go-zpkg/packages/issues/431)), and `pantry` was always
 pkgx's word rather than ours. `overlay` describes a relationship to an upstream
 that is being removed; `recipes` describes the contents, which stays true before
-and after. Of these 437 recipes, 416 stand alone and are the part that is already ours;
-the other 21 are still fragments (the list is `.fragments/`, enforced by CI).
-Most of them resolve only because upstream's recipe sits underneath, but not
-all: `nvidia.com/cuda-cudart` has no upstream recipe at all (the pantry has no
-`nvidia.com` directory). For such a fragment `artifact` returns our document
-whole, and since it states no `distributable` the result has no source to
-fetch. Neither `.fragments/` nor the standalone gate detects this, because
-they judge whether a recipe is standalone, never whether upstream carries it.
+and after. Of these 437 recipes, 416 stand alone and are the part that is
+already ours; the other 21 are still fragments (the list is `.fragments/`,
+enforced by CI). Most of them resolve only because upstream's recipe sits
+underneath, but not all: `nvidia.com/cuda-cudart` has no upstream recipe at all
+(the pantry has no `nvidia.com` directory). For such a fragment `artifact`
+returns our document whole. It states no `distributable` and no `sources`,
+because its build script fetches `redistrib_{{version}}.json` and then
+`cudart.tar.xz` itself, so no digest reaches those bytes. That is the one
+recipe the `--max-script-fetches 1` ceiling in `.github/workflows/ci.yml` is
+held open for (rationale: go-zpkg/zpkb#487); the ceiling keeps it from growing
+but does not remove it.
 
 ⚠ Two names deliberately keep the old word, because they name somebody else's
 thing: `PantryBase` (it *is* pkgx's pantry, compiled in) and the
