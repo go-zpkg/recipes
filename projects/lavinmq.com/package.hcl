@@ -42,17 +42,10 @@ versions {
     # `sources` is one list for every version, so moving lz4 to 7683d53a would
     # break 2.11.x; pin 2.12.x together with that move.
     #
-    # NO PER-VERSION `sources` IN zpkb (read 2026-12-13 at go-zpkg/zpkb main
-    # 3f3fca4, build/runner.go: extraSourcesOf :973 applies every entry to every
-    # build; oneSource :871 reads url, ref, sha256, sha, strip-components and
-    # extract, and extraSourcesOf :973 reads platforms and dest, with no
-    # version condition in either; pinnedDigest :1101
-    # takes a digest or a version-keyed map and REFUSES a version the map lacks,
-    # it does not skip the entry; the url can only vary through {{version.*}}
-    # tokens, and the lz4 commit is not derivable from the version). So there is
-    # no construct that gives 2.12.x another lz4 than 2.11.x. Ways out: a zpkb
-    # change (a version condition on a source entry), or dropping the 2.11.x pins
-    # and moving lz4 for good.
+    # `sources` now gives 2.12.x its own lz4 (a `versions` condition on the two
+    # lz4 entries, zpkb v0.144.0, go-zpkg/zpkb#614), so the lz4 reason for this
+    # line is gone. 2.12.x stays ignored until its distributable digest is pinned
+    # and its other shards, assets and Makefile are re-read against 2.12.
     "/^v?2\\.12\\.[01]$/",
   ]
 }
@@ -116,12 +109,25 @@ sources = [
     "strip-components" = 1
   },
 
-  # A commit, not a tag: shard.lock pins lz4 at 0015e74e (version 1.0.0).
+  # A commit, not a tag, and it moves at 2.12: shard.lock pins lz4 at 0015e74e
+  # (version 1.0.0) up to 2.11.x and at 7683d53a (1.0.0+git.commit.7683d53a...)
+  # from 2.12.0 (shard.lock read at tags v2.12.0 and v2.12.1). The two entries
+  # share one `dest`, so exactly one is fetched for the version being built
+  # (`versions`, zpkb >= v0.144.0). The 7683d53a digest was taken twice: with
+  # `zpkb sourcepin` and with an independent curl and shasum -a 256 (7532 bytes).
   {
     url                = "https://github.com/84codes/lz4.cr/archive/0015e74e0ed0f6bb15de9c25c25034ad4bc7f636.tar.gz"
     sha256             = "154a447ba927eeca1bcb413662e4df82ed692690c79fd843c47efe545261cf58"
     dest               = "lib/lz4"
     "strip-components" = 1
+    versions           = "<2.12"
+  },
+  {
+    url                = "https://github.com/84codes/lz4.cr/archive/7683d53aa194ec8f8f4dc43464c953a110da2948.tar.gz"
+    sha256             = "971c1c9b19b2676264a24016623c04946f65e032e724db17631654babbba5fe0"
+    dest               = "lib/lz4"
+    "strip-components" = 1
+    versions           = ">=2.12"
   },
 
   # The two npm tarballs of Makefile lines 58-78 (registry.npmjs.org, the very
