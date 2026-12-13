@@ -2,7 +2,7 @@
 
 The recipes we own, read by
 [`go-zpkg/artifact`](https://github.com/go-zpkg/artifact). This describes
-`artifact` v0.109.4 (the merge below changed at v0.90.0). This repository is
+`artifact` v0.109.4. This repository is
 `artifact`'s compiled-in default overlay (`zpkg.go:75`, `:125`);
 `ZPKG_RECIPES_OVERLAY` overrides it with another URL or directory, and the value
 `none` turns the overlay off. `ZPKG_RECIPES` likewise overrides the pkgx pantry
