@@ -13,7 +13,7 @@ sovereign recipe set is being written
 [#431](https://github.com/go-zpkg/packages/issues/431)), and `pantry` was always
 pkgx's word rather than ours. `overlay` describes a relationship to an upstream
 that is being removed; `recipes` describes the contents, which stays true before
-and after. These 234 recipes are the part that is already ours.
+and after. These 437 recipes are the part that is already ours.
 
 ⚠ Two names deliberately keep the old word, because they name somebody else's
 thing: `PantryBase` (it *is* pkgx's pantry, compiled in) and the
@@ -27,8 +27,6 @@ closure that our published artifacts were actually built against — e.g. curl/w
 pin `openssl.org: ^1.1`, but openssl is now 3.x/4.x, so the upstream recipe is
 unsatisfiable against the current registry.
 
-BSD-3-Clause, © the go-zpkg authors.
-
 **2. Carry recipes that exist only here.** A recipe the go-zpkg factory adds
 through `packages/overrides/` (a creation patch) reaches the BUILD and nothing
 else: `overrides/` is applied to the pantry checkout the factory builds from,
@@ -39,3 +37,5 @@ and attested — and `artifact.ResolveClosureFor` could not resolve it at all, s
 the only way to install the kernel was to pick its version straight from the
 registry and skip the closure walk. **A package published without a readable
 recipe is half published.** Recipes created by an override belong here too.
+
+BSD-3-Clause, © the go-zpkg authors.
