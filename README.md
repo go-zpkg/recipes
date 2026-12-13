@@ -2,9 +2,11 @@
 
 The recipes we own, consumed by
 [`go-zpkg/artifact`](https://github.com/go-zpkg/artifact) via
-`ZPKG_RECIPES_OVERLAY`. A recipe here wins over any same-named recipe in the
-pkgx pantry the factory is reading; what is absent here still falls back to that
-pantry.
+`ZPKG_RECIPES_OVERLAY`. Where a project exists in both this tree and the pkgx
+pantry that `artifact` reads, a recipe here that stands alone (its own versions,
+distributable and build) is used whole; otherwise it is merged over the
+pantry's recipe, a key stated here replacing that key and an omitted key being
+inherited. A project absent here is resolved from that pantry alone.
 
 ⛔ That fallback is the half that is going away, and it is why this repository
 is no longer called `pantry-overlay`: we are no longer compatible with pkgx, the
@@ -13,7 +15,9 @@ sovereign recipe set is being written
 [#431](https://github.com/go-zpkg/packages/issues/431)), and `pantry` was always
 pkgx's word rather than ours. `overlay` describes a relationship to an upstream
 that is being removed; `recipes` describes the contents, which stays true before
-and after. These 437 recipes are the part that is already ours.
+and after. Of these 437 recipes, 416 stand alone and are the part that is already ours;
+the other 21 are still fragments that resolve only because upstream's recipe
+sits underneath (the list is `.fragments/`, enforced by CI).
 
 ⚠ Two names deliberately keep the old word, because they name somebody else's
 thing: `PantryBase` (it *is* pkgx's pantry, compiled in) and the
