@@ -59,6 +59,12 @@ distributable {
     # https://github.com/tox-dev/filelock/.github/workflows/release.yaml@refs/tags/4.5.2.
     # NOT VERIFIED: that the workflow is trustworthy.
     "4.5.2" = "746171db62cdb82528ce0e20ba18bbc50b221cd46b65b124c78acca04fdae391"
+
+    # 4.6.1: 771746 bytes. The digest is the sdist's sha256 in
+    # pypi.org/pypi/filelock/4.6.1/json (same host as the file: consistency,
+    # not an independent witness); the downloaded file was checked against it
+    # with `shasum -a 256 -c` on 2026-12-15.
+    "4.6.1" = "b72b07931ad7e6033dd8c056d539727a97ada691de0b78cdc4c6cdc917fcc5c0"
   }
 }
 

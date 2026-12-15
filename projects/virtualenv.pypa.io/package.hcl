@@ -66,6 +66,12 @@ distributable {
     # https://github.com/pypa/virtualenv/.github/workflows/release.yaml@refs/tags/21.17.5.
     # NOT VERIFIED: that the workflow is trustworthy.
     "21.17.5" = "b72bad7321b6ef64c933d54c6249b6f1b33b5e69739a70426046f01dcc102622"
+
+    # 21.18.1: 3069047 bytes. The digest is the sdist's sha256 in
+    # pypi.org/pypi/virtualenv/21.18.1/json (same host as the file: consistency,
+    # not an independent witness); the downloaded file was checked against it
+    # with `shasum -a 256 -c` on 2026-12-15.
+    "21.18.1" = "a7bd065c3ac0c1d22f541065acfe4eb9ca047adac454d2585e8db0a77d4ce116"
   }
 }
 

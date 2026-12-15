@@ -63,6 +63,12 @@ distributable {
     # https://github.com/tox-dev/python-discovery/.github/workflows/release.yaml@refs/tags/1.9.12.
     # NOT VERIFIED: that the workflow is trustworthy.
     "1.9.12" = "93619c779007782b254b76b3c1015707534eea8fc06e0a4a2ca9140c80671b4e"
+
+    # 1.9.14: 157500 bytes. The digest is the sdist's sha256 in
+    # pypi.org/pypi/python-discovery/1.9.14/json (same host as the file:
+    # consistency, not an independent witness); the downloaded file was checked
+    # against it with `shasum -a 256 -c` on 2026-12-15.
+    "1.9.14" = "fe8ef14fa0cf529ff55f3a97b3b7bb271b736195cc51446fb1ba293be46d0062"
   }
 }
 

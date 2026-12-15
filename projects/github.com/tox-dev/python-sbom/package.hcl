@@ -34,6 +34,12 @@ distributable {
   # index (pypi.org/simple/python-sbom/) records for the sdist.
   sha256 = {
     "0.5.0" = "fc7b2c46fa40f52e587ac59cada775e83dcac231fafa90b7a71c3554527ddfb6"
+
+    # 0.6.0: 302536 bytes. The digest is the sdist's sha256 in
+    # pypi.org/pypi/python-sbom/0.6.0/json (same host as the file: consistency,
+    # not an independent witness); the downloaded file was checked against it
+    # with `shasum -a 256 -c` on 2026-12-15.
+    "0.6.0" = "421c17401046b3eeafb5b46cdac1ff3b5d56664ea63fb2b0155977fe11c54898"
   }
 }
 

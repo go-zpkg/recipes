@@ -45,6 +45,13 @@ distributable {
 
   sha256 = {
     "4.4.1" = "667c652c1cb272c02f8a25b1ef32e981661f358b399a9d5c227982cc2101390f"
+
+    # 4.4.2: 24521708 bytes. The digest is the one GitHub's release API
+    # publishes for the asset rabbitmq-server-generic-unix-4.4.2.tar.xz
+    # (repos/rabbitmq/rabbitmq-server/releases, `digest` field); the downloaded
+    # file was checked against it with `shasum -a 256 -c` on 2026-12-15. The
+    # release's .asc signature was not checked for this version.
+    "4.4.2" = "0760d7f6e6701efce0cd2dd54a74eb17676b82934247b46cf674137c98d99280"
   }
 }
 
