@@ -34,6 +34,12 @@ distributable {
     # 4.14.10: 88600 bytes, recorded 2026-12-12 with `zpkb sourcepin --version
     # 4.14.10`; equals the sdist's sha256 in pypi.org/pypi/platformdirs/4.14.10/json.
     "4.14.10" = "4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0"
+
+    # 4.15.1: 90190 bytes. The digest is the sdist's sha256 in
+    # pypi.org/pypi/platformdirs/4.15.1/json (same host as the file:
+    # consistency, not an independent witness); the downloaded file was checked
+    # against it with `shasum -a 256 -c` on 2026-12-15.
+    "4.15.1" = "37a065fca59e22cfaa8774a1782e1583323c7675f6c2561f69a015d6669f6251"
   }
 }
 

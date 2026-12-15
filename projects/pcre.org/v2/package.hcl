@@ -48,6 +48,13 @@ distributable {
   # 2185271 bytes.
   sha256 = {
     "10.49" = "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
+
+    # 10.50: 2570952 bytes. The digest is the one GitHub's release API publishes
+    # for the asset pcre2-10.50.tar.bz2 (repos/PCRE2Project/pcre2/releases,
+    # `digest` field); the downloaded file was checked against it with
+    # `shasum -a 256 -c` on 2026-12-15. The .sig was not checked (key not
+    # reachable, see below).
+    "10.50" = "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
   }
 
   # ⛔⛔ THE SIGNATURE IS PUBLISHED AND ITS KEY IS NOT REACHABLE — a FIFTH anchor

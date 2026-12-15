@@ -38,6 +38,12 @@ distributable {
   # 15, computed from my own download.
   sha256 = {
     "15" = "1d055c445392aa48d709ecd6e56220384ae2b480496e270818bddf1f219c8659"
+
+    # 16: 806100 bytes. The digest is the one GitHub's release API publishes for
+    # the asset jose-16.tar.xz (repos/latchset/jose/releases, `digest` field);
+    # the downloaded file was checked against it with `shasum -a 256 -c` on
+    # 2026-12-15.
+    "16" = "fb05fb52c2d5fb06fba75bac95d75a7da90b28099fe3193fddbd2f9e0f63820c"
   }
 }
 
