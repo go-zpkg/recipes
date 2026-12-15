@@ -98,9 +98,13 @@ versions {
   strip  = "/^llvmorg-/"
   ignore = [
     "/-/",
-    # 23.1.7 is a TAG with no GitHub release yet (2026-12-01: `releases/tags/
-    # llvmorg-23.1.7` is 404, and so is the .src.tar.xz asset), so there is no
-    # signed tarball to pin. Remove this line and pin it once the release exists.
+    # 23.1.7 had no GitHub release when this line was added (2026-12-01:
+    # `releases/tags/llvmorg-23.1.7` was 404). The release exists now (published
+    # 2026-12-02), so that reason is gone. The line is KEPT on purpose: 23.1.7 is
+    # unpinned (the pinned versions are 22.1.8, 23.1.6 and 23.1.8), a recipe that
+    # pins is fail-closed so the builder would refuse it anyway, and 23.1.8
+    # supersedes it. Pin 23.1.7 from its signed tarball and drop this line only
+    # if something needs that exact version.
     "/^23\\.1\\.7$/",
   ]
 }

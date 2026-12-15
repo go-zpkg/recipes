@@ -49,8 +49,14 @@ distributable {
     # 4.4.2: 24521708 bytes. The digest is the one GitHub's release API
     # publishes for the asset rabbitmq-server-generic-unix-4.4.2.tar.xz
     # (repos/rabbitmq/rabbitmq-server/releases, `digest` field); the downloaded
-    # file was checked against it with `shasum -a 256 -c` on 2026-12-15. The
-    # release's .asc signature was not checked for this version.
+    # file was checked against it with `shasum -a 256 -c` on 2026-12-15.
+    # SIGNATURE: the release's .asc (made 2026-12-14) was verified twice on
+    # 2026-12-15 with gpg, an isolated keyring and the project's published key
+    # (rabbitmq-release-signing-key.asc, no keyserver asked): "Good signature
+    # from RabbitMQ Release Signing Key <info@rabbitmq.com>", VALIDSIG primary
+    # key fingerprint 0A9AF2115F4687BD29803A206B73A36E6026DFCA (rsa4096, made
+    # 2016-05-17). NOT VERIFIED: that this key file is the project's, beyond
+    # the fingerprint matching the one recorded above for 4.4.1.
     "4.4.2" = "0760d7f6e6701efce0cd2dd54a74eb17676b82934247b46cf674137c98d99280"
   }
 }
