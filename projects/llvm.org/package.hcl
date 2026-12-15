@@ -175,9 +175,20 @@ distributable {
   # release API's `digest` for the asset says
   # sha256:d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da and
   # `size` 179172364, byte for byte what sourcepin recorded.
+  #
+  # 23.1.8: 179149036 bytes, signature created 2026-12-15T11:46:11Z. SIGNED, AND
+  # VERIFIED by `zpkb sourcepin` (it ran with the builder's own fetcher):
+  # llvm-project-23.1.8.src.tar.xz.sig is a detached signature by key
+  # D574BD5D1D0E98895E3BF90044F2485E45D59042, Tobias Hieta <tobias@hieta.se>,
+  # read from https://releases.llvm.org/release-keys.asc (no keyserver asked).
+  # Second path, not a second download: the GitHub release API's `digest` for
+  # the asset says
+  # sha256:3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433 and
+  # `size` 179149036, byte for byte what sourcepin recorded.
   sha256 = {
     "22.1.8" = "922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888"
     "23.1.6" = "d3b86ab29cfb4445a6652e5c2642ccc75e04e38084dde3701d323320f35a31da"
+    "23.1.8" = "3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433"
   }
 }
 
