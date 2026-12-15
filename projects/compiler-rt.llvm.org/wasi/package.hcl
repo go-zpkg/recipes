@@ -16,6 +16,16 @@
 distributable {
   strip-components = 1
   url              = "https://github.com/llvm/llvm-project/releases/download/llvmorg-{{ version }}/llvm-project-{{ version }}.src.tar.xz"
+
+  # The SAME tarball as llvm.org's (go-zpkg/recipes#439), so the same digest, with
+  # the same two paths: a detached signature verified by `zpkb sourcepin` (key
+  # D574BD5D1D0E98895E3BF90044F2485E45D59042, Tobias Hieta, from
+  # https://releases.llvm.org/release-keys.asc) and the GitHub release API's own
+  # `digest` for the asset. 179149036 bytes. A recipe that pins is fail-closed:
+  # a newer version is refused until it is pinned here too.
+  sha256 = {
+    "23.1.8" = "3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433"
+  }
 }
 
 versions {
