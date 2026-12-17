@@ -101,6 +101,22 @@ EOT
       "-DLLVM_ENABLE_RUNTIMES=\"libcxx;libcxxabi;libunwind\"",
       "-DLLVM_INCLUDE_TESTS=OFF",
       "-DLLVM_ENABLE_RTTI=ON",
+
+      # ⛔ Seed pass 1f (go-zpkg/packages run 50063895770) refused this recipe:
+      # BUILD-NEEDED-UNDECLARED, lib/libc++.so.1.0 NEEDS libatomic.so.1 from
+      # gnu.org/gcc. The link is not something libc++ asks for: on Linux,
+      # libcxx/cmake/config-ix.cmake sets LIBCXX_HAS_ATOMIC_LIB with
+      # `check_library_exists(atomic __atomic_fetch_add_8 "" LIBCXX_HAS_ATOMIC_LIB)`,
+      # which succeeds whenever a libatomic is merely FINDABLE (gcc's was, in the
+      # build closure), and libcxx/CMakeLists.txt (cxx_link_system_libraries) then
+      # does `target_link_libraries(${target} PRIVATE atomic)`. CMake's
+      # CheckLibraryExists skips the probe when the variable is already defined
+      # (`if(NOT DEFINED "${VARIABLE}")`), so presetting it OFF keeps the link
+      # out. The platforms this tree builds inline 8-byte atomics; Apple, Android
+      # and Windows are hard-wired to NO by the same config-ix.cmake for that
+      # reason. Declaring gnu.org/gcc as a runtime dependency of libc++ instead
+      # would pull the whole GCC into every libc++ closure for a probe's accident.
+      "-DLIBCXX_HAS_ATOMIC_LIB=OFF",
     ]
   }
 }
@@ -149,11 +165,16 @@ EOT
 provenance {
   read = [
     "runtimes/CMakeLists.txt", # :2 CMake 3.20.0; :231-232 find_package(Python3 REQUIRED COMPONENTS Interpreter), unversioned
-    "libcxx/CMakeLists.txt",   # :4 CMake 3.20.0; :72 LIBCXX_INCLUDE_TESTS follows LLVM_INCLUDE_TESTS
+    "libcxx/CMakeLists.txt",   # :4 CMake 3.20.0; :72 LIBCXX_INCLUDE_TESTS follows LLVM_INCLUDE_TESTS; cxx_link_system_libraries links `atomic` iff LIBCXX_HAS_ATOMIC_LIB
     "llvm/CMakeLists.txt",     # :2 CMake 3.20.0 (the same project's minimum, as llvm.org reads it)
+    "libcxx/cmake/config-ix.cmake", # LIBCXX_HAS_ATOMIC_LIB: check_library_exists(atomic __atomic_fetch_add_8) on generic Unix; set NO on Apple, Android, Windows, Picolibc
   ]
 
   consulted = [
+    # Why -DLIBCXX_HAS_ATOMIC_LIB=OFF holds: `if(NOT DEFINED "${VARIABLE}")`
+    # skips the probe when the variable is preset.
+    "Kitware/CMake v3.28.6 Modules/CheckLibraryExists.cmake",
+
     # Read for facts only: the URL, the version source, the runtimes and flags,
     # the linux /lib move and the test. NOT taken: the cmake `>=3<3.29` and python
     # `>=3<3.12` ranges (LLVM <= 17 era, unresolvable to a pinned version here).
