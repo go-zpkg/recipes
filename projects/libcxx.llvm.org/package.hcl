@@ -8,9 +8,12 @@
 # for LLVM <= 17, which made the resolver pick cmake 3.28.6 and python 3.11.18,
 # neither of which any recipe pins, so the builder refused them. This is that
 # recipe, ported to HCL on llvm.org/package.hcl's conventions, keeping what the
-# pantry's recipe does (URL, version source, runtimes, flags, the linux /lib move,
-# the test) and changing only what is cited below. The wasm32-wasip1 flavour is
-# the separate libcxx.llvm.org/wasi.
+# pantry's recipe does (URL, runtimes, flags, the linux /lib move, the test) and
+# changing only what is cited below. The version source is NOT the pantry's: it
+# read GitHub releases of llvm/llvm-project; this reads its tags, filtered like
+# llvm.org's (see `versions`). Harmless either way, since the digests below pin
+# every version this recipe builds. The wasm32-wasip1 flavour is the separate
+# libcxx.llvm.org/wasi.
 
 summary = "The LLVM C++ standard library: libc++, libc++abi and libunwind"
 
