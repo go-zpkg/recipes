@@ -77,7 +77,14 @@ dependencies = {
   # `make install` (see `script`).
 
   "tukaani.org/xz" = 5
-  "zlib.net"       = "=1.3.1"
+
+  # CPython's own floor, nothing more: configure.ac:5803 (v3.15.3; :5714 at
+  # 3.15.2) `PKG_CHECK_MODULES([ZLIB], [zlib >= 1.2.2.1], ...)`. ⛔ THE EXACT PIN
+  # "=1.3.1" WAS DROPPED. It came across unexplained from the pantry conversion
+  # (go-zpkg/recipes#45), no configure.ac line asks for it, and it forced the
+  # seed lock onto zlib 1.3.1, a version zlib.net/package.hcl does not pin
+  # (sha256 only for 1.4), which the builder refuses (zpkb build/runner.go:1311).
+  "zlib.net" = ">=1.2.2.1"
 }
 
 # ⛔⛔ DEFECT 1: THE IGNORE LIST ENUMERATES EXCLUSIONS, SO EVERYTHING IT FORGOT
