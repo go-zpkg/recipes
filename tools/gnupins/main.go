@@ -21,6 +21,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"fmt"
 	"io"
 	"io/fs"
@@ -103,15 +104,14 @@ func isGNU(template string) bool {
 }
 
 func parseRecipe(root, file string) (*recipe, error) {
-	f, err := os.Open(file)
+	data, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
 	rel, _ := filepath.Rel(root, file)
 	r := &recipe{rel: filepath.ToSlash(rel), pins: map[string]string{}, obs: map[string][]observation{}}
 	inDist, inSHA := false, false
-	sc := bufio.NewScanner(f)
+	sc := bufio.NewScanner(bytes.NewReader(data))
 	sc.Buffer(make([]byte, 1<<20), 1<<24)
 	for n := 1; sc.Scan(); n++ {
 		line := sc.Text()
@@ -222,12 +222,11 @@ func (r *recipe) verify(version, pin string) {
 
 func readUnchecked(file string) (map[string]string, error) {
 	out := map[string]string{}
-	f, err := os.Open(file)
+	data, err := os.ReadFile(file)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	sc := bufio.NewScanner(f)
+	sc := bufio.NewScanner(bytes.NewReader(data))
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
 		if line == "" || strings.HasPrefix(line, "#") {
