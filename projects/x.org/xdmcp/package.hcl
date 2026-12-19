@@ -33,7 +33,7 @@ summary = "X.Org libXdmcp: X Display Manager Control Protocol library"
 license = "MIT-open-group"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXdmcp-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXdmcp-/", "/\\.tar\\.xz/"]
 }
@@ -46,7 +46,7 @@ dependencies = {
 distributable {
   # 297596 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXdmcp-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXdmcp-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -120,7 +120,7 @@ provenance {
     "Makefile.am",   # :3 libXdmcp.la; :29 the headers
     "COPYING",       # :1-23 the Open Group notice
     "Wraphelp.c",    # :1-62 the DES derivation and export notices; no licence grant
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -132,7 +132,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXdmcp-1.1.5.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E
   key from    https://github.com/alanc.gpg (GitHub's account endpoint)

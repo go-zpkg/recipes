@@ -44,7 +44,7 @@ license = "X11 AND MIT"
 platforms = ["linux", "darwin"]
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXpm-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXpm-/", "/\\.tar\\.xz/"]
 }
@@ -59,7 +59,7 @@ dependencies = {
 distributable {
   # 473428 bytes, signature verified with `zpkb sourcepin` (see provenance.note)
   # and equal to a second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXpm-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXpm-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -208,7 +208,7 @@ provenance {
     "xpm.pc.in",       # Requires: x11
     "README.md",       # :27-48 the two zfile features, paths fixed at configure time
     "COPYING",         # :1-90 the four notices
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -221,7 +221,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libXpm-3.5.20.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXpm-3.5.20.tar.xz.sig
   signed at   2026-10-16, RSA, issuer fingerprint
               3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>

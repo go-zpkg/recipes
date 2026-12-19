@@ -30,7 +30,7 @@ summary = "X.Org xtrans: the X transport source files and macro other X librarie
 license = "MIT AND MIT-open-group AND HPND AND HPND-sell-variant"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/xtrans-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/xtrans-/", "/\\.tar\\.xz/"]
 }
@@ -38,7 +38,7 @@ versions {
 distributable {
   # 177156 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/xtrans-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/xtrans-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -98,7 +98,7 @@ provenance {
     "configure",    # :1514 --enable-docs default yes; :1519-1522 the three --with doc tools, default auto
     "Makefile.am",  # :3-11 the installed sources; :13-17 the macro and the .pc
     "COPYING",      # :1-103 the five notices cited in the licence comment
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -110,7 +110,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/xtrans-1.6.0.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/xtrans-1.6.0.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E
   key from    https://github.com/alanc.gpg (GitHub's account endpoint)

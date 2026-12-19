@@ -20,7 +20,7 @@ summary = "X.Org libpthread-stubs: the pkg-config module stating whether -pthrea
 license = "MIT"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libpthread-stubs-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/libpthread-stubs-/", "/\\.tar\\.xz/"]
 }
@@ -28,7 +28,7 @@ versions {
 distributable {
   # 56980 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libpthread-stubs-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libpthread-stubs-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -93,7 +93,7 @@ provenance {
     "configure.ac", # :9-26 the fifteen-function libc probe; :29-36 the two outcomes; :41 the only output
     "Makefile.am",  # :1-2 the .pc is the only installed file
     "COPYING",      # :1-12 the MIT text
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -105,7 +105,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libpthread-stubs-0.5.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libpthread-stubs-0.5.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 4A193C06D35E7C670FA4EF0BA2FB9E081F2D130E
   key from    https://github.com/alanc.gpg (GitHub's account endpoint)

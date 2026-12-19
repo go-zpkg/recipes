@@ -46,7 +46,7 @@ summary = "X.Org xorgproto: X Window System protocol headers and pkg-config modu
 license = "MIT AND MIT-open-group AND HPND AND HPND-sell-variant"
 
 versions {
-  url   = "https://www.x.org/releases/individual/proto/"
+  url   = "https://www.x.org/archive/individual/proto/"
   match = "/xorgproto-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/xorgproto-/", "/\\.tar\\.xz/"]
 }
@@ -55,7 +55,7 @@ distributable {
   # The .sig sits beside it. 771720 bytes; recorded with `zpkb sourcepin --sig`
   # (signature verified, see provenance.note) and confirmed by a second,
   # independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/proto/xorgproto-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/proto/xorgproto-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -168,7 +168,7 @@ provenance {
     "COPYING-xextproto",
     "COPYING-fontsproto",
     "COPYING-kbproto",
-    "https://www.x.org/releases/individual/proto/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/proto/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",                 # the signer's key, from GitHub's account endpoint
   ]
 
@@ -181,7 +181,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature  https://www.x.org/releases/individual/proto/xorgproto-2026.1.tar.xz.sig
+  signature  https://www.x.org/archive/individual/proto/xorgproto-2026.1.tar.xz.sig
   signer     Alan Coopersmith <alan.coopersmith@oracle.com>
   signed at  2026-10-03T17:53:01Z
   key from   https://github.com/alanc.gpg (GitHub's account endpoint, which binds

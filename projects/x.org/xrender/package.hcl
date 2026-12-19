@@ -17,7 +17,7 @@ summary = "X.Org libXrender: client library of the X Render extension"
 license = "HPND-sell-variant"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXrender-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXrender-/", "/\\.tar\\.xz/"]
 }
@@ -32,7 +32,7 @@ dependencies = {
 distributable {
   # 316404 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXrender-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXrender-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -90,7 +90,7 @@ provenance {
     "configure",       # :1480 --enable-malloc0returnsnull, the only package switch
     "xrender.pc.in",   # :10 Requires
     "COPYING",         # :2-24 the two Keith Packard / SuSE notices
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -102,7 +102,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libXrender-0.9.13.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXrender-0.9.13.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2
   key from    https://github.com/alanc.gpg (GitHub's account endpoint)
