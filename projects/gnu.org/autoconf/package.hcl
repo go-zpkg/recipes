@@ -63,6 +63,9 @@ distributable {
   sha256 = {
     "2.73" = "9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e"
   }
+
+  # pin-observation 2.73 direct https://ftp.gnu.org/gnu/autoconf/autoconf-2.73.tar.xz file=autoconf-2.73.tar.xz sha256=9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e bytes=1417428 read=2026-12-19
+  # pin-observation 2.73 second https://gitlab.archlinux.org/archlinux/packaging/packages/autoconf/-/raw/2.73-1/PKGBUILD file=autoconf-2.73.tar.xz sha256=9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e read=2026-12-19
 }
 
 # ⛔⛔ BOTH OF THESE ARE RUNTIME DEPENDENCIES, AND NEITHER IS OPTIONAL.

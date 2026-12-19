@@ -609,6 +609,62 @@ func TestProject(t *testing.T) {
 	}
 }
 
+// TestUnnormalisableTemplate: a template normalize refuses is never classed
+// as non-GNU when its path reads /gnu/ or /pub/gnu/; a non-GNU one with a
+// query stays outside the gate.
+func TestUnnormalisableTemplate(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	for name, u := range map[string]string{
+		"query":            "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}.tar.gz?",
+		"query value":      "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}.tar.gz?a=b",
+		"fragment":         "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}.tar.gz#x",
+		"userinfo":         "https://u@mirrors.kernel.org/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"encoded dot":      "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}%2etar.gz",
+		"encoded slash":    "https://mirrors.kernel.org/gnu%2fbash/bash-{{version.raw}}.tar.gz",
+		"double encoding":  "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}%252etar.gz",
+		"pub, query":       "https://mirrors.kernel.org/pub/gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
+		"double slash":     "https://mirrors.kernel.org//gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
+		"encoded host dot": "https://mirrors%2ekernel.org/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"dot dot":          "https://mirrors.kernel.org/x/../gnu/bash/bash-{{version.raw}}.tar.gz",
+		"bad escape":       "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}%zz.tar.gz",
+	} {
+		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
+		if !has(got, "no recorded second observation") {
+			t.Errorf("%s: %s: not gated: %v", name, u, got)
+		}
+	}
+	for _, u := range []string{
+		"https://example.net/dl/bash-{{version.raw}}.tar.gz?download=1",
+		"https://u@example.net/dl/bash-{{version.raw}}.tar.gz#frag",
+		"https://example.net/dl/bash-{{version.raw}}%2etar.gz",
+		"https://example.net/gnuish/bash-{{version.raw}}.tar.gz?x=1",
+		"https://example.net?file=bash-{{version.raw}}.tar.gz",  // no path at all
+		"https://example.net/dl/bash-{{version.raw}}%zz.tar.gz", // unparseable
+	} {
+		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
+		if len(got) != 0 {
+			t.Errorf("%s: not a GNU recipe, got %v", u, got)
+		}
+	}
+}
+
+// TestGNULookingPathNoSlash: a template with no path at all is not GNU, and
+// asking must not panic (an assertion, so a removed guard fails by value).
+func TestGNULookingPathNoSlash(t *testing.T) {
+	for _, s := range []string{"example.net", "https://example.net", "example.net?x", ""} {
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					t.Errorf("gnuLookingPath(%q) panicked: %v", s, r)
+				}
+			}()
+			if gnuLookingPath(s) {
+				t.Errorf("gnuLookingPath(%q) = true, want false", s)
+			}
+		}()
+	}
+}
+
 // TestTemplateSpelling: a url template spelled to hide gnu.org is still GNU.
 func TestTemplateSpelling(t *testing.T) {
 	pin := "    \"5.3\" = \"" + hexA + "\"\n"

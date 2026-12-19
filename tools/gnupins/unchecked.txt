@@ -5,17 +5,7 @@
 # now has observations is refused by the gate. CI passes --max-unchecked, so
 # adding an entry needs a visible edit of ci.yml. Not detected offline: a swap
 # inside that ceiling (see the tool's doc).
-projects/gnu.org/make/package.hcl 4.4.1 dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3 # bytes matched this pin and nixpkgs on 2026-12-19 but no record of the ftp.gnu.org read was kept; retry at 20:36 CET timed out
-projects/gnu.org/tar/package.hcl 1.35 4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16 # second observation matches (nixpkgs) but ftp.gnu.org timed out on 2026-12-19; no direct read yet
-projects/gnu.org/texinfo/package.hcl 7.3 51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e # second observation matches (Arch, Homebrew) but ftp.gnu.org timed out on 2026-12-19; no direct read yet
 projects/gnu.org/gawk/package.hcl 5.4.1 07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37 # not yet cross-checked
-projects/gnu.org/gawk/package.hcl 5.4.2 b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a # not yet cross-checked
-projects/gnu.org/autoconf-archive/package.hcl 2026.11.11 2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26 # not yet cross-checked
-projects/gnu.org/autoconf/package.hcl 2.73 9fd672b1c8425fac2fa67fa0477b990987268b90ff36d5f016dae57be0d6b52e # not yet cross-checked
-projects/gnu.org/automake/package.hcl 1.20 f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248 # not yet cross-checked
-projects/gnu.org/coreutils/package.hcl 9.12 a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210 # not yet cross-checked
-projects/gnu.org/diffutils/package.hcl 3.12 7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd # not yet cross-checked
-projects/gnu.org/findutils/package.hcl 4.11.0 bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd # not yet cross-checked
 projects/gnu.org/gcc/libstdcxx/package.hcl 14.4.0 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9 # not yet cross-checked
 projects/gnu.org/gcc/libstdcxx/package.hcl 16.2.0 e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e # not yet cross-checked
 projects/gnu.org/gcc/package.hcl 14.4.0 752b6f567beac83159c77a7680b1316bdd784738bff9a9d070112c09da90f6d9 # not yet cross-checked

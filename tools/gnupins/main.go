@@ -196,15 +196,42 @@ func isGNU(rel, template string) bool {
 	// a url we cannot read cleanly is gated if it names gnu.org anywhere,
 	// even with its dot percent-encoded
 	named := strings.Contains(strings.ReplaceAll(strings.ToLower(template), "%2e", "."), "gnu.org")
+	// ... or if its path reads /gnu/ or /pub/gnu/ once the query, the
+	// fragment and the encodings are set aside: a url that cannot be
+	// normalised is never classed as non-GNU on that account
+	unread := named || gnuLookingPath(template)
+	var n nurl
 	u, err := url.Parse(template)
-	if err != nil {
-		return named
+	if err == nil {
+		n, err = normalize(u)
 	}
-	n, err := normalize(u)
 	if err != nil {
-		return named
+		return unread
 	}
 	return n.host == "gnu.org" || strings.HasSuffix(n.host, ".gnu.org") || mirrorRe.MatchString(strings.ToLower(n.clean))
+}
+
+// gnuLookingPath reads a url template loosely, for a url normalize refuses:
+// it drops the scheme, the query and the fragment, decodes the path up to
+// four times, cleans it, and asks whether it sits under /gnu/ or /pub/gnu/.
+func gnuLookingPath(template string) bool {
+	s := strings.ToLower(template)
+	if i := strings.Index(s, "://"); i >= 0 {
+		s = s[i+3:]
+	}
+	if i := strings.IndexAny(s, "?#"); i >= 0 {
+		s = s[:i]
+	}
+	for i := 0; i < 4; i++ {
+		d, err := url.PathUnescape(s)
+		if err != nil || d == s {
+			break
+		}
+		s = d
+	}
+	// no "/" at all leaves rest empty: the path is "/" and matches nothing
+	_, rest, _ := strings.Cut(s, "/")
+	return mirrorRe.MatchString(path.Clean("/" + rest))
 }
 
 // nurl is a url read once, the single form every check works on.

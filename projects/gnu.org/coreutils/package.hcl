@@ -33,6 +33,9 @@ distributable {
     "9.12" = "a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210"
   }
 
+  # pin-observation 9.12 direct https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz file=coreutils-9.12.tar.xz sha256=a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210 bytes=6704996 read=2026-12-19
+  # pin-observation 9.12 second https://formulae.brew.sh/api/formula/coreutils.json file=coreutils-9.12.tar.xz sha256=a480198559733e9b3da999e90543ac6f888a2caa544d8d664c5a1f17e528e210 read=2026-12-19
+
   # ⭐⭐ THE SIGNATURE VERIFIES, AND GETTING THERE SETTLED A QUESTION
   # gnu.org/make's recipe had left open.
   #

@@ -66,6 +66,12 @@ distributable {
     "1.35" = "4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16"
   }
 
+  # The direct read is `curl --fail` from ftp.gnu.org over HTTPS, then sha256sum,
+  # on offload-ccdps-4. The second record is nixpkgs' `sha256` (SRI base64 of the
+  # same digest, decoded to hex) at a pinned commit.
+  # pin-observation 1.35 direct https://ftp.gnu.org/gnu/tar/tar-1.35.tar.xz file=tar-1.35.tar.xz sha256=4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16 bytes=2317208 read=2026-12-19
+  # pin-observation 1.35 second https://raw.githubusercontent.com/NixOS/nixpkgs/c2c1fd8f0bee28ec9b1d4cc8b2cbb21b58244b37/pkgs/by-name/gn/gnutar/package.nix file=tar-1.35.tar.xz sha256=4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16 read=2026-12-19
+
   # No `sha` field: that one means "where the expected SHA-256 is published" and
   # the build fetches it, so a signature URL there fails every build (#89). The
   # signature is in `provenance` below (go-zpkg/zpkb#282).

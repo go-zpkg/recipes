@@ -64,6 +64,9 @@ distributable {
     "4.11.0" = "bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd"
   }
 
+  # pin-observation 4.11.0 direct https://ftp.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz file=findutils-4.11.0.tar.xz sha256=bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd bytes=2451424 read=2026-12-19
+  # pin-observation 4.11.0 second https://formulae.brew.sh/api/formula/findutils.json file=findutils-4.11.0.tar.xz sha256=bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd read=2026-12-19
+
   # ⭐ THE DIGEST HAS AN INDEPENDENT WITNESS, in hex this time — where
   # gnu.org/tar's announcement published base64 unpadded and gnu.org/diffutils'
   # published base64 padded, findutils' publishes the plain hexadecimal:

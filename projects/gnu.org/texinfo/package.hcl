@@ -50,6 +50,13 @@ distributable {
   sha256 = {
     "7.3" = "51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e"
   }
+
+  # The direct read is `curl --fail` from ftp.gnu.org over HTTPS, then sha256sum,
+  # on offload-ccdps-4. The second records are Arch's sha256sums at the 7.3-3
+  # tag and Homebrew's formula JSON.
+  # pin-observation 7.3 direct https://ftp.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz file=texinfo-7.3.tar.xz sha256=51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e bytes=6940392 read=2026-12-19
+  # pin-observation 7.3 second https://gitlab.archlinux.org/archlinux/packaging/packages/texinfo/-/raw/7.3-3/PKGBUILD file=texinfo-7.3.tar.xz sha256=51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e read=2026-12-19
+  # pin-observation 7.3 second https://formulae.brew.sh/api/formula/texinfo.json file=texinfo-7.3.tar.xz sha256=51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e read=2026-12-19
 }
 
 # ⛔⛔ TWO RUNTIME DEPENDENCIES, AND NEITHER IS A PREFERENCE.

@@ -56,6 +56,9 @@ distributable {
   sha256 = {
     "2026.11.11" = "2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26"
   }
+
+  # pin-observation 2026.11.11 direct https://ftp.gnu.org/gnu/autoconf-archive/autoconf-archive-2026.11.11.tar.xz file=autoconf-archive-2026.11.11.tar.xz sha256=2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26 bytes=688488 read=2026-12-19
+  # pin-observation 2026.11.11 second https://formulae.brew.sh/api/formula/autoconf-archive.json file=autoconf-archive-2026.11.11.tar.xz sha256=2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26 read=2026-12-19
 }
 
 build {

@@ -68,9 +68,11 @@ distributable {
     "4.4.1" = "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3"
   }
 
-  # No pin-observation lines yet: the bytes matched this pin and nixpkgs on
-  # 2026-12-19, but no record of the ftp.gnu.org read was kept and a retry
-  # timed out, so the pin is listed in tools/gnupins/unchecked.txt.
+  # The direct read is `curl --fail` from ftp.gnu.org over HTTPS, then sha256sum,
+  # on offload-ccdps-4. The second record is nixpkgs' `hash` (SRI base64 of the
+  # same digest, decoded to hex) at a pinned commit.
+  # pin-observation 4.4.1 direct https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz file=make-4.4.1.tar.gz sha256=dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3 bytes=2348200 read=2026-12-19
+  # pin-observation 4.4.1 second https://raw.githubusercontent.com/NixOS/nixpkgs/c2c1fd8f0bee28ec9b1d4cc8b2cbb21b58244b37/pkgs/by-name/gn/gnumake/package.nix file=make-4.4.1.tar.gz sha256=dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3 read=2026-12-19
 
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED" —
   # a file the build fetches and compares — and no such file exists for this
