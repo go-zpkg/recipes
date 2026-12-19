@@ -625,6 +625,7 @@ func TestUnnormalisableTemplate(t *testing.T) {
 		"pub, query":       "https://mirrors.kernel.org/pub/gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
 		"double slash":     "https://mirrors.kernel.org//gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
 		"encoded host dot": "https://mirrors%2ekernel.org/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"bad escape":       "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}%zz.tar.gz",
 	} {
 		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
 		if !has(got, "no recorded second observation") {
@@ -636,11 +637,30 @@ func TestUnnormalisableTemplate(t *testing.T) {
 		"https://u@example.net/dl/bash-{{version.raw}}.tar.gz#frag",
 		"https://example.net/dl/bash-{{version.raw}}%2etar.gz",
 		"https://example.net/gnuish/bash-{{version.raw}}.tar.gz?x=1",
+		"https://example.net?file=bash-{{version.raw}}.tar.gz",  // no path at all
+		"https://example.net/dl/bash-{{version.raw}}%zz.tar.gz", // unparseable
 	} {
 		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
 		if len(got) != 0 {
 			t.Errorf("%s: not a GNU recipe, got %v", u, got)
 		}
+	}
+}
+
+// TestGNULookingPathNoSlash: a template with no path at all is not GNU, and
+// asking must not panic (an assertion, so a removed guard fails by value).
+func TestGNULookingPathNoSlash(t *testing.T) {
+	for _, s := range []string{"example.net", "https://example.net", "example.net?x", ""} {
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					t.Errorf("gnuLookingPath(%q) panicked: %v", s, r)
+				}
+			}()
+			if gnuLookingPath(s) {
+				t.Errorf("gnuLookingPath(%q) = true, want false", s)
+			}
+		}()
 	}
 }
 

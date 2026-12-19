@@ -200,11 +200,11 @@ func isGNU(rel, template string) bool {
 	// fragment and the encodings are set aside: a url that cannot be
 	// normalised is never classed as non-GNU on that account
 	unread := named || gnuLookingPath(template)
+	var n nurl
 	u, err := url.Parse(template)
-	if err != nil {
-		return unread
+	if err == nil {
+		n, err = normalize(u)
 	}
-	n, err := normalize(u)
 	if err != nil {
 		return unread
 	}
@@ -229,11 +229,9 @@ func gnuLookingPath(template string) bool {
 		}
 		s = d
 	}
-	j := strings.Index(s, "/")
-	if j < 0 {
-		return false
-	}
-	return mirrorRe.MatchString(path.Clean(s[j:]))
+	// no "/" at all leaves rest empty: the path is "/" and matches nothing
+	_, rest, _ := strings.Cut(s, "/")
+	return mirrorRe.MatchString(path.Clean("/" + rest))
 }
 
 // nurl is a url read once, the single form every check works on.
