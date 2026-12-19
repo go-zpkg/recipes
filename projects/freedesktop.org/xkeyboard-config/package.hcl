@@ -133,7 +133,7 @@ provenance {
     "COPYING",                # :1-40 the notices
     "RELEASING.md",           # how a release is made: a tag, and a tarball from `meson dist`
     "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git (git ls-remote --tags)",
-    "https://www.x.org/releases/individual/data/xkeyboard-config/ (the listing: 2.48 is the last tarball)",
+    "https://www.x.org/archive/individual/data/xkeyboard-config/ (the listing: 2.48 is the last tarball)",
   ]
 
   consulted = []

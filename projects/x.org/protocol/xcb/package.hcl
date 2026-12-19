@@ -28,7 +28,7 @@ summary = "X.Org xcb-proto: X protocol descriptions and the xcbgen generator mod
 license = "MIT"
 
 versions {
-  url   = "https://www.x.org/releases/individual/proto/"
+  url   = "https://www.x.org/archive/individual/proto/"
   match = "/xcb-proto-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/xcb-proto-/", "/\\.tar\\.xz/"]
 }
@@ -36,7 +36,7 @@ versions {
 distributable {
   # 151748 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/proto/xcb-proto-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/proto/xcb-proto-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -105,7 +105,7 @@ provenance {
     "Makefile.am",       # :1 the subdirectories; :3-4 the .pc
     "xcb-proto.pc.in",   # :5-7 xcbincludedir and the recorded pythondir
     "COPYING",           # :1-12 the MIT text
-    "https://www.x.org/releases/individual/proto/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/proto/", # the release listing and the .sig beside the archive
     "https://github.com/mattst88.gpg",              # the signer's key, from GitHub's account endpoint
     "https://keys.openpgp.org/vks/v1/by-fingerprint/16238A7D92448B02B7B10344B6B1CEAE5103DB07", # who owns that signing subkey — see note
   ]
@@ -119,7 +119,7 @@ provenance {
   note = <<EOT
 ⚠ THIS RELEASE IS NOT SIGNED BY ALAN COOPERSMITH.
 
-  signature   https://www.x.org/releases/individual/proto/xcb-proto-1.17.0.tar.xz.sig
+  signature   https://www.x.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz.sig
   signed at   2024-04-15, algorithm EdDSA, issuer fingerprint
               16238A7D92448B02B7B10344B6B1CEAE5103DB07 (a signing SUBKEY)
   primary     3BB639E56F861FA2E86505690FDD682D974CA72A

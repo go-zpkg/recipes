@@ -36,7 +36,7 @@ summary = "X.Org libxcb: the X protocol C binding"
 license = "MIT"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libxcb-\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/libxcb-/", "/\\.tar\\.xz/"]
 }
@@ -52,7 +52,7 @@ dependencies = {
 distributable {
   # 455208 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libxcb-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libxcb-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -138,7 +138,7 @@ provenance {
     "m4/xcb.m4",     # :37-67 XCB_EXTENSION: --enable-<name>, the auto rule and the fatal on a miss
     "xcb.pc.in",     # Requires.private: @NEEDED@
     "COPYING",       # :1-… the one MIT notice
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/mattst88.gpg",            # the signer's key, from GitHub's account endpoint
   ]
 
@@ -152,7 +152,7 @@ provenance {
   note = <<EOT
 ⚠ THIS RELEASE IS NOT SIGNED BY ALAN COOPERSMITH.
 
-  signature   https://www.x.org/releases/individual/lib/libxcb-1.17.0.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libxcb-1.17.0.tar.xz.sig
   signer      Matt Turner <mattst88@gmail.com>, signing SUBKEY
               16238A7D92448B02B7B10344B6B1CEAE5103DB07 of primary
               3BB639E56F861FA2E86505690FDD682D974CA72A

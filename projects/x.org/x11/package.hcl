@@ -58,7 +58,7 @@ summary = "X.Org libX11: the Xlib client library"
 license = "MIT AND MIT-open-group AND X11 AND HPND AND HPND-sell-variant AND BSD-1-Clause AND ISC"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libX11-\\d+\\.\\d+\\.\\d+(\\.\\d+)?\\.tar\\.xz/"
   strip = ["/libX11-/", "/\\.tar\\.xz/"]
 }
@@ -76,7 +76,7 @@ distributable {
   # 1897544 bytes. Recorded with `zpkb sourcepin --sig` (signature verified, see
   # provenance.note); the digest is the one go-zpkg/recipes#167 verified, and a
   # second, independent fetch-and-hash (curl + shasum) gave the same.
-  url              = "https://www.x.org/releases/individual/lib/libX11-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libX11-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -228,7 +228,7 @@ provenance {
     "Xtrans.c",      # (xtrans 1.6.0) :222-228 and :867-869 launchd
     "Xtranslcl.c",   # (xtrans 1.6.0) :81 the stropts.h include that --enable-local-transport reaches
     "COPYING",       # :14-899 the notices cited in the licence comment
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
   ]
 
@@ -242,7 +242,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libX11-1.8.14.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libX11-1.8.14.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2, as recorded in
               go-zpkg/recipes#167 (the first of the two keys in the file)

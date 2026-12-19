@@ -25,7 +25,7 @@ summary = "X.Org libXext: the library of common X extensions"
 license = "MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND ISC"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXext-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXext-/", "/\\.tar\\.xz/"]
 }
@@ -41,7 +41,7 @@ dependencies = {
 distributable {
   # 347068 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXext-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXext-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -113,7 +113,7 @@ provenance {
     "configure",     # :1585-1601 every switch and its default
     "xext.pc.in",    # Requires: xextproto; Requires.private: x11
     "COPYING",       # :1-201 the notices cited in the licence comment
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
     "https://sourceforge.net/projects/tcl/files/Tcl/", # Tk 8.6.18 and 9.0.4 sources, read for the consumer's needs
   ]
@@ -127,7 +127,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libXext-1.3.7.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXext-1.3.7.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2 (the first of the two keys
               in the file, as recorded in go-zpkg/recipes#167)

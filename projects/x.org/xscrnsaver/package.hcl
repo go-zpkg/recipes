@@ -21,7 +21,7 @@ summary = "X.Org libXScrnSaver: client library of the MIT Screen-Saver extension
 license = "X11"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXScrnSaver-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXScrnSaver-/", "/\\.tar\\.xz/"]
 }
@@ -37,7 +37,7 @@ dependencies = {
 distributable {
   # 271488 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXScrnSaver-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXScrnSaver-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -101,7 +101,7 @@ provenance {
     "configure",          # :1499-1509 the package's switches
     "xscrnsaver.pc.in",   # :10-13 Requires, Requires.private, Libs -lXss
     "COPYING",            # :1-48 the X Consortium and XFree86 notices
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://github.com/alanc.gpg",               # the signer's key, from GitHub's account endpoint
     "https://sourceforge.net/projects/tcl/files/Tcl/", # Tk 8.6.18 and 9.0.4 sources: the consumer's probe
   ]
@@ -115,7 +115,7 @@ provenance {
   note = <<EOT
 SIGNATURE VERIFIED, with a key from an account endpoint rather than a keyserver.
 
-  signature   https://www.x.org/releases/individual/lib/libXScrnSaver-1.2.5.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXScrnSaver-1.2.5.tar.xz.sig
   signer      Alan Coopersmith <alan.coopersmith@oracle.com>
   fingerprint 3AB285232C46AE43D8E192F4DAB0F78EA6E7E2D2
   key from    https://github.com/alanc.gpg (GitHub's account endpoint)

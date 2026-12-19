@@ -28,7 +28,7 @@ summary = "X.Org libXft: the X FreeType interface library (antialiased X text)"
 license = "HPND-sell-variant"
 
 versions {
-  url   = "https://www.x.org/releases/individual/lib/"
+  url   = "https://www.x.org/archive/individual/lib/"
   match = "/libXft-\\d+\\.\\d+\\.\\d+\\.tar\\.xz/"
   strip = ["/libXft-/", "/\\.tar\\.xz/"]
 }
@@ -47,7 +47,7 @@ dependencies = {
 distributable {
   # 313852 bytes, signature verified (see provenance.note) and confirmed by a
   # second, independent fetch-and-hash (curl + shasum).
-  url              = "https://www.x.org/releases/individual/lib/libXft-{{version.raw}}.tar.xz"
+  url              = "https://www.x.org/archive/individual/lib/libXft-{{version.raw}}.tar.xz"
   strip-components = 1
 
   sha256 = {
@@ -109,7 +109,7 @@ provenance {
     "configure",     # :1471-1501 the option list: autoconf and libtool switches only
     "xft.pc.in",     # :10-13 Requires, Requires.private
     "COPYING",       # :2-12 the one notice
-    "https://www.x.org/releases/individual/lib/", # the release listing and the .sig beside the archive
+    "https://www.x.org/archive/individual/lib/", # the release listing and the .sig beside the archive
     "https://invisible-island.net/public/public.html", # :48-50 the signer's fingerprint, and the href to the key file
     "https://invisible-island.net/public/dickey@invisible-island.net-rsa3072.asc", # the key bytes
     "https://sourceforge.net/projects/tcl/files/Tcl/", # Tk 8.6.18 and 9.0.4 sources: the consumer's probe
@@ -125,7 +125,7 @@ provenance {
 ⚠ THIS RELEASE IS NOT SIGNED BY ALAN COOPERSMITH, AND THE SIGNER PUBLISHES HIS OWN
 FINGERPRINT.
 
-  signature   https://www.x.org/releases/individual/lib/libXft-2.3.9.tar.xz.sig
+  signature   https://www.x.org/archive/individual/lib/libXft-2.3.9.tar.xz.sig
   signed at   2025-04-20, RSA, issuer fingerprint
               19882D92DDA4C400C22C0D56CC2AF4472167BE03
   identity    Thomas E. Dickey <dickey@invisible-island.net>
