@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,6 +11,7 @@ import (
 
 	hcllib "github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
+	"github.com/zclconf/go-cty/cty"
 )
 
 const hexA = "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba"
@@ -176,17 +178,17 @@ func TestFollowUp(t *testing.T) {
 		{"outside the gate: plain upstream", "example.org/bash", body("https://example.org/bash-{{version.raw}}.tar.gz"), ""},
 		{"outside the gate: no distributable", "example.org/bash", "name = \"x\"\n", ""},
 		// C: loose fields
-		{"dotdot in the direct path", gnuDir, body(bashURL, strings.Replace(direct(hexA), "/gnu/bash/", "/gnu/../gnu/bash/", 1), good2), "no \"..\""},
-		{"dotdot in a second path", gnuDir, body(bashURL, direct(hexA), second("https://formulae.brew.sh/api/formula/../x/bash.json", "sha256="+hexA)), "record location"},
+		{"dotdot in the direct path", gnuDir, body(bashURL, strings.Replace(direct(hexA), "/gnu/bash/", "/gnu/../gnu/bash/", 1), good2), "\"..\" in"},
+		{"dotdot in a second path", gnuDir, body(bashURL, direct(hexA), second("https://formulae.brew.sh/api/formula/../x/bash.json", "sha256="+hexA)), "\"..\" in"},
 		{"future date", gnuDir, body(bashURL, direct(hexA), strings.ReplaceAll(good2, "2026-12-19", "2030-01-01")), "in the future"},
 		{"tomorrow is within the slack", gnuDir, body(bashURL, direct(hexA), strings.ReplaceAll(good2, "2026-12-19", "2026-12-20")), ""},
 		{"two days ahead is not", gnuDir, body(bashURL, direct(hexA), strings.ReplaceAll(good2, "2026-12-19", "2026-12-21")), "in the future"},
 		{"another github repository", gnuDir, body(bashURL, direct(hexA), second("https://raw.githubusercontent.com/evil/repo/main/x", "sha256="+hexA)), "record location"},
 		{"gentoo repository", gnuDir, body(bashURL, direct(hexA), second("https://raw.githubusercontent.com/gentoo/gentoo/master/app-shells/bash/Manifest", "sha256="+hexA)), ""},
 		{"nixpkgs repository, mixed case", gnuDir, body(bashURL, direct(hexA), second("https://raw.githubusercontent.com/NixOS/nixpkgs/master/x.nix", "sha256="+hexA)), ""},
-		{"escaping the prefix through dots", gnuDir, body(bashURL, direct(hexA), second("https://raw.githubusercontent.com/gentoo/gentoo/../../evil/x", "sha256="+hexA)), "record location"},
+		{"escaping the prefix through dots", gnuDir, body(bashURL, direct(hexA), second("https://raw.githubusercontent.com/gentoo/gentoo/../../evil/x", "sha256="+hexA)), "\"..\" in"},
 		{"two clean observations", gnuDir, body(bashURL, two...), ""},
-		{"dotdot that stays under the prefix", gnuDir, body(bashURL, direct(hexA), second("https://formulae.brew.sh/api/formula/../formula/bash.json", "sha256="+hexA)), "record location"},
+		{"dotdot that stays under the prefix", gnuDir, body(bashURL, direct(hexA), second("https://formulae.brew.sh/api/formula/../formula/bash.json", "sha256="+hexA)), "\"..\" in"},
 		{"second through a port", gnuDir, body(bashURL, direct(hexA), second("https://formulae.brew.sh:8443/api/formula/bash.json", "sha256="+hexA)), "record location"},
 		{"unparsable url naming gnu.org", "example.org/bash", body("https://bad host.gnu.org/x-{{version.raw}}.tar.gz"), "no recorded second observation"},
 		{"unparsable url, not GNU", "example.org/bash", body("https://bad host.example.org/x-{{version.raw}}.tar.gz"), ""},
@@ -453,4 +455,174 @@ func TestVerifyEdges(t *testing.T) {
 			t.Fatalf("got %q", got)
 		}
 	})
+}
+
+// has reports whether some problem contains want.
+func has(problems []string, want string) bool {
+	for _, p := range problems {
+		if strings.Contains(p, want) {
+			return true
+		}
+	}
+	return false
+}
+
+// TestForms: every shape of distributable zpkb accepts is gated; each case
+// carries a wrong pin (the direct line reads hexB, the pin says hexA).
+func TestForms(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	obs := direct(hexB) + "\n" + second(brew, "sha256="+hexA)
+	object := func(url string) string {
+		return "{\n  url = \"" + url + "\"\n  sha256 = {\n" + pin + "  }\n" + obs + "\n}"
+	}
+	cases := []struct {
+		name, dir, recipe, want string
+	}{
+		{"block", "gnu.org/bash", hcl(bashURL, pin, obs), "differs from the pin"},
+		{"object attribute", "gnu.org/bash", "distributable = " + object(bashURL) + "\n", "differs from the pin"},
+		{"list attribute", "gnu.org/bash", "distributable = [\n" + object(bashURL) + ",\n]\n", "differs from the pin"},
+		{"object attribute outside gnu.org", "example.net/bash", "distributable = " + object(bashURL) + "\n", "differs from the pin"},
+		{"list attribute outside gnu.org", "example.net/bash", "distributable = [\n{ url = \"https://example.net/x-{{version.raw}}.tar.gz\" },\n" + object(bashURL) + "\n]\n", "differs from the pin"},
+		{"two blocks, the GNU one second", "example.net/bash", hcl("https://example.net/x-{{version.raw}}.tar.gz", pin) + hcl(bashURL, pin, obs), "differs from the pin"},
+		{"two blocks in gnu.org", "gnu.org/bash", hcl(bashURL, pin, obs) + hcl(bashURL, "    \"5.4\" = \""+hexA+"\"\n"), "version 5.4 is a GNU pin with no recorded second"},
+		{"list entry not an object", "gnu.org/bash", "distributable = [\"x\"]\n", "not an object"},
+		{"list entry null", "gnu.org/bash", "distributable = [null]\n", "not an object"},
+		{"attribute is a string", "gnu.org/bash", "distributable = \"x\"\n", "neither a block"},
+		{"attribute is null", "example.net/bash", "distributable = null\n", "not a literal"},
+		{"attribute is not static", "example.net/bash", "distributable = foo\n", "not a literal"},
+		{"attribute url is not static", "gnu.org/bash", "distributable = { url = foo }\n", "not a literal gnupins can evaluate"},
+		{"block url is not static", "gnu.org/bash", "distributable {\n  url = foo\n}\n", "not a literal string"},
+		{"attribute without url", "gnu.org/bash", "distributable = { sha256 = {} }\n", "url is not a literal"},
+		{"url null", "gnu.org/bash", "distributable = { url = null }\n", "url is not a literal"},
+		{"sha256 not a map in an object", "gnu.org/bash", "distributable = { url = \"" + bashURL + "\", sha256 = \"x\" }\n", "not a literal map"},
+		{"map entry not a string", "gnu.org/bash", "distributable = { url = \"" + bashURL + "\", sha256 = { \"5.3\" = 3 } }\n", "not a version"},
+		{"sha256 not static in a block", "gnu.org/bash", "distributable {\n  url = \"" + bashURL + "\"\n  sha256 = foo\n}\n", "not a literal"},
+		{"witness: no source at all", "gnu.org/bash", "name = \"bash\"\n", "no distributable source gnupins could read"},
+		{"witness: unknown shape", "gnu.org/bash", "distributable = 3\n", "no distributable source gnupins could read"},
+		{"witness: empty list", "gnu.org/bash", "distributable = []\n", "no distributable source gnupins could read"},
+		{"no witness outside gnu.org", "example.net/bash", "name = \"x\"\n", ""},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := run(t, map[string]string{c.dir: c.recipe}, "")
+			if c.want == "" {
+				if len(got) != 0 {
+					t.Fatalf("want no problem, got %v", got)
+				}
+				return
+			}
+			if !has(got, c.want) {
+				t.Fatalf("want a problem containing %q, got %v", c.want, got)
+			}
+		})
+	}
+}
+
+// TestURLSpelling: one normaliser serves the template and both observation roles.
+func TestURLSpelling(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	good2 := second(brew, "sha256="+hexA)
+	body := func(d, s string) string { return hcl(bashURL, pin, d, s) }
+	withDirect := func(u string) string {
+		return strings.Replace(direct(hexA), "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz", u, 1)
+	}
+	const dir = "gnu.org/bash"
+	cases := []struct{ name, recipe, want string }{
+		{"clean", body(direct(hexA), good2), ""},
+		{"trailing dot host", body(withDirect("https://ftp.gnu.org./gnu/bash/bash-5.3.tar.gz"), good2), ""},
+		{"upper case host", body(withDirect("https://FTP.GNU.ORG/gnu/bash/bash-5.3.tar.gz"), good2), ""},
+		{"encoded host", body(withDirect("https://ftp.gnu%2Eorg/gnu/bash/bash-5.3.tar.gz"), good2), "not an https URL"},
+		{"encoded dot in path", body(withDirect("https://ftp.gnu.org/gnu/bash/%2e%2e/bash/bash-5.3.tar.gz"), good2), "encoded"},
+		{"encoded slash in path", body(withDirect("https://ftp.gnu.org/gnu%2Fbash/bash-5.3.tar.gz"), good2), "encoded"},
+		{"double encoding", body(withDirect("https://ftp.gnu.org/gnu/bash/%252e%252e/bash-5.3.tar.gz"), good2), "encoded"},
+		{"double slash", body(withDirect("https://ftp.gnu.org//gnu/bash/bash-5.3.tar.gz"), good2), "exact case"},
+		{"dot segment", body(withDirect("https://ftp.gnu.org/./gnu/bash/bash-5.3.tar.gz"), good2), "exact case"},
+		{"upper case path", body(withDirect("https://ftp.gnu.org/GNU/bash/bash-5.3.tar.gz"), good2), "exact case"},
+		{"userinfo", body(withDirect("https://u@ftp.gnu.org/gnu/bash/bash-5.3.tar.gz"), good2), "userinfo"},
+		{"query", body(withDirect("https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz?x=1"), good2), "query or fragment"},
+		{"fragment", body(withDirect("https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz#x"), good2), "query or fragment"},
+		{"port", body(withDirect("https://ftp.gnu.org:8443/gnu/bash/bash-5.3.tar.gz"), good2), "no port"},
+		{"another project's directory", body(withDirect("https://ftp.gnu.org/gnu/gcc/bash-5.3.tar.gz"), good2), "project's own directory"},
+		{"second encoded dots", body(direct(hexA), second("https://raw.githubusercontent.com/gentoo/gentoo/%252e%252e/x", "sha256="+hexA)), "encoded"},
+		{"second userinfo", body(direct(hexA), second("https://u:p@formulae.brew.sh/api/formula/bash.json", "sha256="+hexA)), "userinfo"},
+		{"second pull ref", body(direct(hexA), second("https://raw.githubusercontent.com/gentoo/gentoo/refs/pull/1/head/app-shells/bash/Manifest", "sha256="+hexA)), "record location"},
+		{"second trailing dot host", body(direct(hexA), second("https://formulae.brew.sh./api/formula/bash.json", "sha256="+hexA)), ""},
+		{"second double slash", body(direct(hexA), second("https://formulae.brew.sh//api/formula/bash.json", "sha256="+hexA)), ""},
+		{"empty duplicate then a value", body(strings.Replace(direct(hexA), "bytes=100", "blake2b= blake2b="+b2A+" bytes=100", 1), good2), "appears twice"},
+		{"duplicate with values", body(strings.Replace(direct(hexA), "bytes=100", "bytes=100 bytes=100", 1), good2), "appears twice"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := run(t, map[string]string{dir: c.recipe}, "")
+			if c.want == "" {
+				if len(got) != 0 {
+					t.Fatalf("want no problem, got %v", got)
+				}
+				return
+			}
+			if !has(got, c.want) {
+				t.Fatalf("want a problem containing %q, got %v", c.want, got)
+			}
+		})
+	}
+}
+
+// TestNormalizeHost: a zone id puts a percent sign in the parsed host, and
+// normalize refuses it itself, whatever the callers do with the error.
+func TestNormalizeHost(t *testing.T) {
+	u, err := url.Parse("https://[fe80::1%25en0]/gnu/bash/bash-5.3.tar.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := normalize(u); err == nil || !strings.Contains(err.Error(), "percent sign in the host") {
+		t.Errorf("zone id host: %v", err)
+	}
+}
+
+// TestDistributableWithoutSHA256: a source with a url and no sha256 is kept,
+// with no pin and no problem of its own (CheckMax reports the missing pins).
+func TestDistributableWithoutSHA256(t *testing.T) {
+	r := &recipe{rel: "projects/example.net/bash/package.hcl"}
+	r.distributable(3, func(name string) (cty.Value, hcllib.Diagnostics, bool) {
+		if name == "url" {
+			return cty.StringVal(bashURL), nil, true
+		}
+		return cty.NilVal, nil, false
+	})
+	if len(r.problems) != 0 || len(r.sources) != 1 || len(r.sources[0].pins) != 0 {
+		t.Errorf("problems %v, sources %+v", r.problems, r.sources)
+	}
+}
+
+// TestProject: the project is the first segment under /gnu/, and "" for a
+// path that names none, whatever its first segment is.
+func TestProject(t *testing.T) {
+	for in, want := range map[string]string{
+		"/gnu/bash/bash-5.3.tar.gz":     "bash",
+		"/pub/gnu/bash/bash-5.3.tar.gz": "bash",
+		"/other/bash/x":                 "",
+		"x/y":                           "",
+	} {
+		if got := project(in); got != want {
+			t.Errorf("project(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+// TestTemplateSpelling: a url template spelled to hide gnu.org is still GNU.
+func TestTemplateSpelling(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	for _, u := range []string{
+		"https://ftp.gnu.org./gnu/bash/bash-{{version.raw}}.tar.gz",
+		"https://FTP.GNU.ORG/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"https://example.net//GNU/bash/bash-{{version.raw}}.tar.gz",
+		"https://example.net/./pub/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"https://ftp.gnu%2Eorg/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"https://u@ftp.gnu.org/gnu/bash/bash-{{version.raw}}.tar.gz",
+	} {
+		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
+		if !has(got, "no recorded second observation") {
+			t.Errorf("%s: not gated: %v", u, got)
+		}
+	}
 }

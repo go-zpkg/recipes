@@ -8,8 +8,13 @@
 //	# pin-observation <version> second <url> file=<name> sha256=<hex> read=<date>
 //	# pin-observation <version> second <url> file=<name> sha256=<hex> blake2b=<hex128> of=direct bytes=<n> read=<date>
 //
-// "direct" is a fetch from https://ftp.gnu.org/gnu/ (the exact host, no port,
-// no mirror, no ".." in the path). "second" is an independent record of the
+// "direct" is a fetch from https://ftp.gnu.org/gnu/<project>/ (the exact host,
+// no port, no mirror, no ".." or "//" in the path, "/gnu/" in that case, and the
+// project directory the url template names). Every url, template and
+// observation alike, goes through one function, normalize: it refuses userinfo,
+// a query or fragment, a percent sign in the host, and an encoded ".", "/", "\"
+// or "%" in the path (so no double encoding); the host is read without its
+// trailing dot and in lower case. "second" is an independent record of the
 // SAME file (same name, same compression), never a repack, from one of the
 // record locations in secondPrefixes (a host AND a path prefix: a whole host
 // such as raw.githubusercontent.com is not a record). The signature plays no
@@ -23,17 +28,24 @@
 // to be written into every line.
 //
 // RECIPES ARE READ AS HCL (github.com/hashicorp/hcl/v2, native syntax), the
-// way zpkb reads them: the distributable block and its url and sha256 attributes
-// come from the syntax tree, the observations from the comment tokens, so a
-// header written as `distributable { # note` or indented is read the same.
+// way zpkb reads them, in every shape zpkb accepts: `distributable { ... }`
+// (any number of blocks), `distributable = { ... }` and
+// `distributable = [ { ... }, ... ]`. Each is a source, judged on its own url;
+// a shape the tool does not know, or a url or sha256 it cannot evaluate
+// statically, is REPORTED, never skipped. A project under projects/gnu.org/
+// from which no source can be read fails with a named reason, so an unknown
+// shape cannot read as "0 pins, ok". The observations come from the comment
+// tokens, so a header written as `distributable { # note` is read the same.
 //
-// WHAT MAKES A RECIPE GNU. Any recipe with a distributable block that (a) lives
+// WHAT MAKES A SOURCE GNU. Any source that (a) lives
 // under projects/gnu.org/, or (b) whose url host is gnu.org or a subdomain of
 // it, or (c) whose url path begins /gnu/ or /pub/gnu/ (the layout of the GNU
 // mirrors, e.g. mirrors.kernel.org/gnu/). Moving a GNU url to a mirror
-// therefore keeps the recipe under the gate. NOT covered: a recipe outside
-// projects/gnu.org/ whose url is a mirror with another layout, a GNU project
-// published only through git or a forge, and a url that is not a literal string.
+// therefore keeps the recipe under the gate. NOT covered (documented gaps): a
+// recipe outside projects/gnu.org/ whose url is a mirror with another layout
+// (mirrorservice.org/sites/ftp.gnu.org/gnu/, a redirector with the target in a
+// query parameter), a GNU url inside a `sources` list (that list is not read),
+// and a GNU project published only through git or a forge.
 //
 // WHAT THIS DOES NOT COVER. The gate reads comments; it holds no archive, so
 // it cannot recompute a digest, reach a host, or tell a true record from one
@@ -110,15 +122,21 @@ var knownFields = map[string]bool{"file": true, "sha256": true, "blake2b": true,
 type observation struct {
 	version, role string
 	url           *url.URL
+	n             nurl
 	fields        map[string]string
 	line          int
 }
 
+// source is one fetchable archive of a recipe: a url template and its pins.
+type source struct {
+	line     int
+	template string
+	pins     map[string]string
+}
+
 type recipe struct {
 	rel      string
-	template string
-	hasDist  bool
-	pins     map[string]string
+	sources  []source
 	obs      map[string][]observation
 	problems []string
 }
@@ -175,44 +193,88 @@ func isGNU(rel, template string) bool {
 	if strings.HasPrefix(rel, "projects/gnu.org/") {
 		return true
 	}
+	// a url we cannot read cleanly is gated if it names gnu.org anywhere,
+	// even with its dot percent-encoded
+	named := strings.Contains(strings.ReplaceAll(strings.ToLower(template), "%2e", "."), "gnu.org")
 	u, err := url.Parse(template)
 	if err != nil {
-		return strings.Contains(strings.ToLower(template), "gnu.org")
+		return named
 	}
-	host := strings.ToLower(u.Hostname())
-	return host == "gnu.org" || strings.HasSuffix(host, ".gnu.org") || mirrorRe.MatchString(u.Path)
+	n, err := normalize(u)
+	if err != nil {
+		return named
+	}
+	return n.host == "gnu.org" || strings.HasSuffix(n.host, ".gnu.org") || mirrorRe.MatchString(strings.ToLower(n.clean))
 }
 
+// nurl is a url read once, the single form every check works on.
+type nurl struct {
+	host  string // lowercase, no trailing dot, no port
+	raw   string // the path as written (decoded once)
+	clean string // path.Clean of raw
+}
+
+// normalize reads a url the one way every check uses. It refuses what a
+// check could be walked around with: userinfo, a percent sign in the host,
+// an encoded ".", "/", "\" or "%" in the path (so no double encoding), a
+// ".." segment, a query or a fragment (a redirect parameter).
+func normalize(u *url.URL) (nurl, error) {
+	if u.User != nil {
+		return nurl{}, fmt.Errorf("userinfo in %s", u.Redacted())
+	}
+	if strings.Contains(u.Host, "%") {
+		return nurl{}, fmt.Errorf("percent sign in the host of %s", u)
+	}
+	if u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
+		return nurl{}, fmt.Errorf("query or fragment in %s", u)
+	}
+	esc := strings.ToLower(u.EscapedPath())
+	for _, bad := range []string{"%2e", "%2f", "%5c", "%25"} {
+		if strings.Contains(esc, bad) {
+			return nurl{}, fmt.Errorf("encoded %q in the path of %s", bad, u)
+		}
+	}
+	if hasDotDot(u.Path) {
+		return nurl{}, fmt.Errorf("\"..\" in %s", u)
+	}
+	return nurl{
+		host:  strings.TrimSuffix(strings.ToLower(u.Hostname()), "."),
+		raw:   u.Path,
+		clean: path.Clean("/" + u.Path),
+	}, nil
+}
+
+// problem records a failure at a line of the recipe.
 func (r *recipe) problem(n int, format string, a ...any) {
 	r.problems = append(r.problems, fmt.Sprintf("%s:%d: %s", r.rel, n, fmt.Sprintf(format, a...)))
 }
 
+// getter reads one named attribute of a distributable, whatever its shape.
+type getter func(name string) (cty.Value, hcllib.Diagnostics, bool)
+
 // addPin records one pin, refusing a digest that is not 64 lowercase hex.
-func (r *recipe) addPin(n int, version, digest string) {
+func (r *recipe) addPin(pins map[string]string, n int, version, digest string) {
 	if !sha256Re.MatchString(digest) {
 		r.problem(n, "pin %q = %q is not a sha256 (64 lowercase hex digits)", version, digest)
 		return
 	}
-	r.pins[version] = digest
+	pins[version] = digest
 }
 
-// stringAttr evaluates a literal string attribute.
-func (r *recipe) distributable(b *hclsyntax.Block) {
-	r.hasDist = true
-	if a, ok := b.Body.Attributes["url"]; ok {
-		v, diags := a.Expr.Value(nil)
-		if diags.HasErrors() || v.Type() != cty.String || !v.IsKnown() || v.IsNull() {
-			r.problem(a.SrcRange.Start.Line, "url is not a literal string gnupins can read")
-		} else if r.template == "" {
-			r.template = v.AsString()
-		}
+// distributable records one source from its url and sha256, as the
+// block, the object and each list entry present them.
+func (r *recipe) distributable(line int, get getter) {
+	u, diags, ok := get("url")
+	if !ok || diags.HasErrors() || u.Type() != cty.String || !u.IsKnown() || u.IsNull() {
+		r.problem(line, "distributable url is not a literal string gnupins can read")
+		return
 	}
-	a, ok := b.Body.Attributes["sha256"]
+	s := source{line: line, template: u.AsString(), pins: map[string]string{}}
+	defer func() { r.sources = append(r.sources, s) }()
+	v, diags, ok := get("sha256")
 	if !ok {
 		return
 	}
-	line := a.SrcRange.Start.Line
-	v, diags := a.Expr.Value(nil)
 	if diags.HasErrors() || v.IsNull() || !v.IsKnown() || !(v.Type().IsObjectType() || v.Type().IsMapType()) {
 		r.problem(line, "sha256 is not a literal map of version to digest")
 		return
@@ -223,7 +285,54 @@ func (r *recipe) distributable(b *hclsyntax.Block) {
 			r.problem(line, "sha256 map entry is not a version = \"digest\" pair")
 			continue
 		}
-		r.addPin(line, k.AsString(), e.AsString())
+		r.addPin(s.pins, line, k.AsString(), e.AsString())
+	}
+}
+
+// block reads `distributable { ... }`.
+func (r *recipe) block(b *hclsyntax.Block) {
+	r.distributable(b.TypeRange.Start.Line, func(name string) (cty.Value, hcllib.Diagnostics, bool) {
+		a, ok := b.Body.Attributes[name]
+		if !ok {
+			return cty.NilVal, nil, false
+		}
+		v, diags := a.Expr.Value(nil)
+		return v, diags, true
+	})
+}
+
+// object reads a distributable written as an object value.
+func (r *recipe) object(line int, m map[string]cty.Value) {
+	r.distributable(line, func(name string) (cty.Value, hcllib.Diagnostics, bool) {
+		v, ok := m[name]
+		return v, nil, ok
+	})
+}
+
+// attribute reads `distributable = { ... }` or `distributable = [ { ... }, ... ]`,
+// the two other shapes zpkb accepts. Any other shape is reported.
+func (r *recipe) attribute(a *hclsyntax.Attribute) {
+	line := a.SrcRange.Start.Line
+	v, diags := a.Expr.Value(nil)
+	if diags.HasErrors() || v.IsNull() || !v.IsKnown() {
+		r.problem(line, "distributable is not a literal gnupins can evaluate")
+		return
+	}
+	t := v.Type()
+	switch {
+	case t.IsObjectType() || t.IsMapType():
+		r.object(line, v.AsValueMap())
+	case t.IsTupleType() || t.IsListType():
+		for it := v.ElementIterator(); it.Next(); {
+			_, e := it.Element()
+			if e.IsNull() || !e.IsKnown() || !(e.Type().IsObjectType() || e.Type().IsMapType()) {
+				r.problem(line, "a distributable list entry is not an object")
+				continue
+			}
+			r.object(line, e.AsValueMap())
+		}
+	default:
+		r.problem(line, "distributable is neither a block, an object nor a list of objects")
 	}
 }
 
@@ -233,16 +342,22 @@ func parseRecipe(root, file string) (*recipe, error) {
 		return nil, err
 	}
 	rel, _ := filepath.Rel(root, file)
-	r := &recipe{rel: filepath.ToSlash(rel), pins: map[string]string{}, obs: map[string][]observation{}}
+	r := &recipe{rel: filepath.ToSlash(rel), obs: map[string][]observation{}}
 	f, diags := hclsyntax.ParseConfig(data, r.rel, hcllib.InitialPos)
 	if diags.HasErrors() {
 		r.problem(diags[0].Subject.Start.Line, "not valid HCL: %s", diags[0].Error())
 		return r, nil
 	}
-	for _, b := range f.Body.(*hclsyntax.Body).Blocks {
+	body := f.Body.(*hclsyntax.Body)
+	// the shapes zpkb accepts: blocks (any number), then the attribute
+	// (an object or a list of objects)
+	for _, b := range body.Blocks {
 		if b.Type == "distributable" {
-			r.distributable(b)
+			r.block(b)
 		}
+	}
+	if a, ok := body.Attributes["distributable"]; ok {
+		r.attribute(a)
 	}
 	toks, diags := lex(data, r.rel, hcllib.InitialPos)
 	if diags.HasErrors() {
@@ -274,7 +389,12 @@ func (r *recipe) observation(n int, text string) {
 		r.problem(n, "observation url %q is not an https URL", m[3])
 		return
 	}
-	o.url = u
+	nu, err := normalize(u)
+	if err != nil {
+		r.problem(n, "observation url %q: %v", m[3], err)
+		return
+	}
+	o.url, o.n = u, nu
 	bad := false
 	for _, kv := range strings.Fields(m[4]) {
 		k, v, ok := strings.Cut(kv, "=")
@@ -285,7 +405,7 @@ func (r *recipe) observation(n int, text string) {
 		case !knownFields[k]:
 			r.problem(n, "unknown field %q", k)
 			bad = true
-		case o.fields[k] != "":
+		case dup(o.fields, k):
 			r.problem(n, "field %q appears twice", k)
 			bad = true
 		default:
@@ -295,6 +415,12 @@ func (r *recipe) observation(n int, text string) {
 	if !bad {
 		r.obs[o.version] = append(r.obs[o.version], o)
 	}
+}
+
+// dup reports a key already present, even with an empty value (`k= k=x`).
+func dup(m map[string]string, k string) bool {
+	_, ok := m[k]
+	return ok
 }
 
 // hasDotDot reports a ".." segment in a url path.
@@ -330,11 +456,11 @@ func (r *recipe) wellFormed(o observation) {
 }
 
 // recordLocation reports whether u is under a secondPrefixes entry.
-func recordLocation(u *url.URL) bool {
-	if u.Port() != "" || hasDotDot(u.Path) {
+func recordLocation(u *url.URL, n nurl) bool {
+	if u.Port() != "" || strings.Contains(n.clean, "/refs/") {
 		return false
 	}
-	loc := strings.ToLower(u.Hostname() + path.Clean("/"+u.Path))
+	loc := strings.ToLower(n.host + n.clean)
 	for _, p := range secondPrefixes {
 		if strings.HasPrefix(loc, p) {
 			return true
@@ -343,10 +469,22 @@ func recordLocation(u *url.URL) bool {
 	return false
 }
 
-func (r *recipe) verify(version, pin string) {
-	want := path.Base(strings.ReplaceAll(r.template, "{{version.raw}}", version))
+// project is the directory under /gnu/ that a url names ("" if none):
+// /gnu/<project>/... with an optional /pub prefix.
+func project(clean string) string {
+	m := mirrorRe.FindString(strings.ToLower(clean))
+	if m == "" {
+		return ""
+	}
+	rest := clean[len(m):]
+	first, _, _ := strings.Cut(rest, "/")
+	return first
+}
+
+func (r *recipe) verify(version, pin, template string) {
+	want := path.Base(strings.ReplaceAll(template, "{{version.raw}}", version))
 	if strings.Contains(want, "{{") {
-		r.problems = append(r.problems, fmt.Sprintf("%s: version %s: url template %q has a variable gnupins cannot expand", r.rel, version, r.template))
+		r.problems = append(r.problems, fmt.Sprintf("%s: version %s: url template %q has a variable gnupins cannot expand", r.rel, version, template))
 		return
 	}
 	var direct, second []observation
@@ -369,8 +507,16 @@ func (r *recipe) verify(version, pin string) {
 		r.problems = append(r.problems, fmt.Sprintf("%s: version %s: pinned with no second observation", r.rel, version))
 	}
 	d := direct[0]
-	if d.url.Host != directHost || !strings.HasPrefix(d.url.Path, "/gnu/") || hasDotDot(d.url.Path) || path.Base(d.url.Path) != want {
-		r.problem(d.line, "a direct observation reads https://%s/gnu/.../%s (no \"..\"), not %s", directHost, want, d.url)
+	if d.n.host != directHost || d.url.Port() != "" || !strings.HasPrefix(d.n.raw, "/gnu/") || d.n.raw != d.n.clean || path.Base(d.n.raw) != want {
+		r.problem(d.line, "a direct observation reads https://%s/gnu/.../%s (exact case, no \"..\", no \"//\", no port), not %s", directHost, want, d.url)
+	}
+	// the direct url sits in this source's own project directory
+	if tu, err := url.Parse(template); err == nil {
+		if tn, err := normalize(tu); err == nil {
+			if p := project(tn.clean); p != "" && project(d.n.clean) != p {
+				r.problem(d.line, "the direct url is in /gnu/%s/, the url template names /gnu/%s/ (a direct observation reads the project's own directory)", project(d.n.clean), p)
+			}
+		}
 	}
 	if d.fields["sha256"] != pin {
 		r.problem(d.line, "direct sha256=%q differs from the pin %s", d.fields["sha256"], pin)
@@ -379,7 +525,7 @@ func (r *recipe) verify(version, pin string) {
 		r.problem(d.line, "direct observation needs bytes=<positive integer>")
 	}
 	for _, s := range second {
-		if !recordLocation(s.url) {
+		if !recordLocation(s.url, s.n) {
 			r.problem(s.line, "a second observation must come from a record location (host and path prefix, no port, no \"..\"; not a GNU mirror), not %s", s.url)
 		}
 		if s.fields["sha256"] != pin {
@@ -463,36 +609,53 @@ func CheckMax(root, uncheckedFile string, maxUnchecked int) ([]string, int, erro
 		}
 		problems = append(problems, r.problems...)
 		r.problems = nil
-		if !r.hasDist || !isGNU(r.rel, r.template) {
+		// the standing witness: a gnu.org project the tool reads no source
+		// from must say so, never read as "0 pins, ok"
+		if len(r.sources) == 0 && strings.HasPrefix(r.rel, "projects/gnu.org/") {
+			problems = append(problems, fmt.Sprintf("%s: a project under projects/gnu.org/ with no distributable source gnupins could read (no block, object or list entry with a literal url)", r.rel))
 			continue
 		}
-		if len(r.pins) == 0 {
-			problems = append(problems, fmt.Sprintf("%s: a GNU recipe with no sha256 pin the parser recognised", r.rel))
-		}
-		versions := make([]string, 0, len(r.pins))
-		for v := range r.pins {
-			versions = append(versions, v)
-		}
-		sort.Strings(versions)
-		for _, v := range versions {
-			pins++
-			key := r.rel + " " + v
-			seen[key] = true
-			e, listed := unchecked[key]
-			observed := len(r.obs[v]) > 0
-			switch {
-			case observed && listed:
-				problems = append(problems, fmt.Sprintf("%s: version %s carries observations and is still in the unchecked list (%s): remove the list entry", r.rel, v, e.reason))
-			case observed:
-				r.verify(v, r.pins[v])
-			case !listed:
-				problems = append(problems, fmt.Sprintf("%s: version %s is a GNU pin with no recorded second observation", r.rel, v))
-			case e.sha != r.pins[v]:
-				problems = append(problems, fmt.Sprintf("%s: version %s: the pin is %s, the unchecked list was written for %s: the digest changed without observations", r.rel, v, r.pins[v], e.sha))
+		pinned := map[string]bool{}
+		gnu := false
+		for _, s := range r.sources {
+			for v := range s.pins {
+				pinned[v] = true
+			}
+			if !isGNU(r.rel, s.template) {
+				continue
+			}
+			gnu = true
+			if len(s.pins) == 0 {
+				problems = append(problems, fmt.Sprintf("%s:%d: a GNU recipe with no sha256 pin the parser recognised", r.rel, s.line))
+			}
+			versions := make([]string, 0, len(s.pins))
+			for v := range s.pins {
+				versions = append(versions, v)
+			}
+			sort.Strings(versions)
+			for _, v := range versions {
+				pins++
+				key := r.rel + " " + v
+				seen[key] = true
+				e, listed := unchecked[key]
+				observed := len(r.obs[v]) > 0
+				switch {
+				case observed && listed:
+					problems = append(problems, fmt.Sprintf("%s: version %s carries observations and is still in the unchecked list (%s): remove the list entry", r.rel, v, e.reason))
+				case observed:
+					r.verify(v, s.pins[v], s.template)
+				case !listed:
+					problems = append(problems, fmt.Sprintf("%s: version %s is a GNU pin with no recorded second observation", r.rel, v))
+				case e.sha != s.pins[v]:
+					problems = append(problems, fmt.Sprintf("%s: version %s: the pin is %s, the unchecked list was written for %s: the digest changed without observations", r.rel, v, s.pins[v], e.sha))
+				}
 			}
 		}
+		if !gnu {
+			continue
+		}
 		for v := range r.obs {
-			if _, ok := r.pins[v]; !ok {
+			if !pinned[v] {
 				r.problems = append(r.problems, fmt.Sprintf("%s: observations for version %s, which is not pinned", r.rel, v))
 			}
 		}
