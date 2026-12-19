@@ -39,8 +39,8 @@ distributable {
 
   # The pin rests on two observations of the same file (tools/gnupins checks it).
   # The second one publishes blake2b, recomputed here over the directly fetched bytes.
-  # pin-observation 8.3 direct https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz file=readline-8.3.tar.gz sha256=fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc bytes=3419642 read=2026-12-19
-  # pin-observation 8.3 second https://gitlab.archlinux.org/archlinux/packaging/packages/readline/-/raw/main/PKGBUILD file=readline-8.3.tar.gz blake2b=45d6fe7e34c56d309102a94aa776a7f5284201e844450e14ff818df9fa84a72154bdca70f11828c94954b080cbbe4666fa0b00ffa8460118ec8f3ea551b73dad of=direct bytes=3419642 read=2026-12-19
+  # pin-observation 8.3 direct https://ftp.gnu.org/gnu/readline/readline-8.3.tar.gz file=readline-8.3.tar.gz sha256=fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc blake2b=45d6fe7e34c56d309102a94aa776a7f5284201e844450e14ff818df9fa84a72154bdca70f11828c94954b080cbbe4666fa0b00ffa8460118ec8f3ea551b73dad bytes=3419642 read=2026-12-19
+  # pin-observation 8.3 second https://gitlab.archlinux.org/archlinux/packaging/packages/readline/-/raw/main/PKGBUILD file=readline-8.3.tar.gz sha256=fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc blake2b=45d6fe7e34c56d309102a94aa776a7f5284201e844450e14ff818df9fa84a72154bdca70f11828c94954b080cbbe4666fa0b00ffa8460118ec8f3ea551b73dad of=direct bytes=3419642 read=2026-12-19
 
   # ⭐ SIGNED BY THE MAINTAINER, AND THE KEY COMES FROM HIS OWN PAGE.
   # https://tiswww.case.edu/php/chet/ links `gpgkey.asc` as "GPG Key"; that key
