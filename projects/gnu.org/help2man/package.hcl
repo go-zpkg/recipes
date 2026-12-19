@@ -35,6 +35,10 @@ distributable {
     "1.49.3" = "4d7e4fdef2eca6afe07a2682151cea78781e0a4e8f9622142d9f70c083a2fd4f"
   }
 
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # pin-observation 1.49.3 direct https://ftp.gnu.org/gnu/help2man/help2man-1.49.3.tar.xz file=help2man-1.49.3.tar.xz sha256=4d7e4fdef2eca6afe07a2682151cea78781e0a4e8f9622142d9f70c083a2fd4f bytes=228472 read=2026-12-19
+  # pin-observation 1.49.3 second https://formulae.brew.sh/api/formula/help2man.json file=help2man-1.49.3.tar.xz sha256=4d7e4fdef2eca6afe07a2682151cea78781e0a4e8f9622142d9f70c083a2fd4f read=2026-12-19
+
   # ⛔⛔ A FIFTH SHAPE OF TRUST CHAIN, AND THE FIRST OUR OWN TOOL CANNOT CHECK.
   #
   #   signature  help2man-1.49.3.tar.xz.sig — 95 bytes, algo 17 (DSA),

@@ -91,6 +91,10 @@ distributable {
   sha256 = {
     "1.4.1" = "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931"
   }
+
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # pin-observation 1.4.1 direct https://ftp.gnu.org/gnu/mpc/mpc-1.4.1.tar.xz file=mpc-1.4.1.tar.xz sha256=91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931 bytes=531992 read=2026-12-19
+  # pin-observation 1.4.1 second https://formulae.brew.sh/api/formula/libmpc.json file=mpc-1.4.1.tar.xz sha256=91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931 read=2026-12-19
 }
 
 # ⛔ BOTH ARE RUNTIME DEPENDENCIES, not merely build ones: libmpc links libgmp

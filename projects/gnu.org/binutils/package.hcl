@@ -76,6 +76,13 @@ distributable {
     "2.47" = "154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff"
   }
 
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # The second one publishes blake2b (Gentoo Manifest), recomputed here over the
+  # directly fetched bytes; Debian's binutils_2.47.orig.tar.xz is a repack of
+  # another size and does not count.
+  # pin-observation 2.47 direct https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.xz file=binutils-2.47.tar.xz sha256=154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff bytes=29034716 read=2026-12-19
+  # pin-observation 2.47 second https://raw.githubusercontent.com/gentoo/gentoo/master/sys-devel/binutils/Manifest file=binutils-2.47.tar.xz blake2b=329cae8792c500c71d8cce03aab127e8d77f1d409f74872082e64df5163e5c730fe585f8f9c21905cb6227cae18e6675ae4caed653223a26b5d9d4fdb90910ea of=direct bytes=29034716 read=2026-12-19
+
   # ⛔ NO `sha` FIELD: `sha` means "where the expected SHA-256 is PUBLISHED", a
   # file the build fetches and compares, so a `.sig` there fails every build
   # (go-zpkg/packages#89). The signature URL is in `provenance` below

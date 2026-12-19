@@ -1,0 +1,38 @@
+# GNU pins that do not yet carry two recorded observations.
+# Format: <recipe path> <version> # <reason>
+# Removing a line requires adding the observations; a line whose version now
+# has observations is refused by the gate.
+projects/gnu.org/tar/package.hcl 1.35 # second observation matches (nixpkgs) but ftp.gnu.org timed out on 2026-12-19; no direct read yet
+projects/gnu.org/texinfo/package.hcl 7.3 # second observation matches (Arch, Homebrew) but ftp.gnu.org timed out on 2026-12-19; no direct read yet
+projects/gnu.org/gawk/package.hcl 5.4.1 # not yet cross-checked
+projects/gnu.org/gawk/package.hcl 5.4.2 # not yet cross-checked
+projects/gnu.org/autoconf-archive/package.hcl 2026.11.11 # not yet cross-checked
+projects/gnu.org/autoconf/package.hcl 2.73 # not yet cross-checked
+projects/gnu.org/automake/package.hcl 1.20 # not yet cross-checked
+projects/gnu.org/coreutils/package.hcl 9.12 # not yet cross-checked
+projects/gnu.org/diffutils/package.hcl 3.12 # not yet cross-checked
+projects/gnu.org/findutils/package.hcl 4.11.0 # not yet cross-checked
+projects/gnu.org/gcc/libstdcxx/package.hcl 14.4.0 # not yet cross-checked
+projects/gnu.org/gcc/libstdcxx/package.hcl 16.2.0 # not yet cross-checked
+projects/gnu.org/gcc/package.hcl 14.4.0 # not yet cross-checked
+projects/gnu.org/gcc/package.hcl 16.2.0 # not yet cross-checked
+projects/gnu.org/gettext/package.hcl 1.0 # not yet cross-checked
+projects/gnu.org/gmp/package.hcl 6.3.0 # not yet cross-checked
+projects/gnu.org/gperf/package.hcl 3.3 # not yet cross-checked
+projects/gnu.org/grep/package.hcl 3.12 # not yet cross-checked
+projects/gnu.org/gsl/package.hcl 2.8 # not yet cross-checked
+projects/gnu.org/gsl/package.hcl 2.9 # not yet cross-checked
+projects/gnu.org/gzip/package.hcl 1.15 # not yet cross-checked
+projects/gnu.org/libiconv/package.hcl 1.19.1 # not yet cross-checked
+projects/gnu.org/libidn2/package.hcl 2.3.8 # not yet cross-checked
+projects/gnu.org/libmicrohttpd/package.hcl 1.0.11 # not yet cross-checked
+projects/gnu.org/libtasn1/package.hcl 4.21.0 # not yet cross-checked
+projects/gnu.org/libtool/package.hcl 2.6.2 # not yet cross-checked
+projects/gnu.org/libunistring/package.hcl 1.5 # not yet cross-checked
+projects/gnu.org/m4/package.hcl 1.4.21 # not yet cross-checked
+projects/gnu.org/mpfr/package.hcl 4.2.2 # not yet cross-checked
+projects/gnu.org/nettle/package.hcl 3.10.2 # not yet cross-checked
+projects/gnu.org/patch/package.hcl 2.8.1 # not yet cross-checked
+projects/gnu.org/sed/package.hcl 4.10 # not yet cross-checked
+projects/gnu.org/wget/package.hcl 1.25.0 # not yet cross-checked
+projects/invisible-island.net/ncurses/package.hcl 6.6 # not yet cross-checked

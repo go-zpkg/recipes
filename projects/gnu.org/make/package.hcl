@@ -68,6 +68,10 @@ distributable {
     "4.4.1" = "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3"
   }
 
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # pin-observation 4.4.1 direct https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz file=make-4.4.1.tar.gz sha256=dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3 bytes=2348200 read=2026-12-19
+  # pin-observation 4.4.1 second https://raw.githubusercontent.com/NixOS/nixpkgs/master/pkgs/by-name/gn/gnumake/package.nix file=make-4.4.1.tar.gz sha256=dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3 read=2026-12-19
+
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED" —
   # a file the build fetches and compares — and no such file exists for this
   # project. Putting the signature URL there would fail every build (#89); it
