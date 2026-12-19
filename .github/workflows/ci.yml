@@ -140,7 +140,7 @@ jobs:
       - name: GNU pins carry two observations
         run: |
           go -C "${{ github.workspace }}/tools/gnupins" test ./...
-          go -C "${{ github.workspace }}/tools/gnupins" run . --dir "${{ github.workspace }}" --max-unchecked 36
+          go -C "${{ github.workspace }}/tools/gnupins" run . --dir "${{ github.workspace }}" --max-unchecked 33
 
       # ⛔⛔ AND EVERY RECIPE WILL EVENTUALLY HAVE TO STAND ALONE, WHICH IS A
       # DIFFERENT QUESTION FROM WHETHER IT PARSES. go-zpkg/recipes#50 reduced
