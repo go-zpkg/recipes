@@ -130,12 +130,123 @@ func TestCommand(t *testing.T) {
 }
 
 func TestMalformedUnchecked(t *testing.T) {
-	root := t.TempDir()
-	u := filepath.Join(root, "u.txt")
-	if err := os.WriteFile(u, []byte("projects/gnu.org/bash/package.hcl 5.3\n"), 0o644); err != nil {
-		t.Fatal(err)
+	for name, line := range map[string]string{
+		"no reason":          "projects/gnu.org/bash/package.hcl 5.3\n",
+		"empty reason":       "projects/gnu.org/bash/package.hcl 5.3 #   \n",
+		"no version":         "projects/gnu.org/bash/package.hcl # reason\n",
+		"three words":        "projects/gnu.org/bash/package.hcl 5.3 extra # reason\n",
+		"valid with comment": "# a comment\n\nprojects/gnu.org/bash/package.hcl 5.3 # reason\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(root, "projects"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			u := filepath.Join(root, "u.txt")
+			if err := os.WriteFile(u, []byte(line), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			_, _, err := Check(root, u)
+			if name == "valid with comment" {
+				if err != nil {
+					t.Fatalf("a valid list was refused: %v", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), "want `<recipe> <version> # <reason>`") {
+				t.Fatalf("want the format error, got %v", err)
+			}
+		})
 	}
-	if _, _, err := Check(root, u); err == nil {
-		t.Fatal("a list entry with no reason must be refused")
+}
+
+func TestUnreadable(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	setup := func(t *testing.T) (root, u string) {
+		root = t.TempDir()
+		u = filepath.Join(root, "u.txt")
+		if err := os.WriteFile(u, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return root, u
 	}
+	t.Run("missing unchecked list", func(t *testing.T) {
+		root, _ := setup(t)
+		if err := os.MkdirAll(filepath.Join(root, "projects"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := Check(root, filepath.Join(root, "absent.txt")); err == nil {
+			t.Fatal("a missing unchecked list must be an error")
+		}
+		cmd := RootCmd()
+		var out bytes.Buffer
+		cmd.SetOut(&out)
+		cmd.SetArgs([]string{"--dir", root, "--unchecked", filepath.Join(root, "absent.txt")})
+		if err := cmd.Execute(); err == nil || strings.Contains(out.String(), "ok:") {
+			t.Fatalf("the command must fail, err %v out %q", err, out.String())
+		}
+	})
+	t.Run("missing projects directory", func(t *testing.T) {
+		root, u := setup(t)
+		if _, _, err := Check(root, u); err == nil {
+			t.Fatal("a root without projects/ must be an error")
+		}
+	})
+	t.Run("unreadable recipe", func(t *testing.T) {
+		root, u := setup(t)
+		p := filepath.Join(root, "projects", "gnu.org", "bash", "package.hcl")
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(hcl(bashURL, pin)), 0o000); err != nil {
+			t.Fatal(err)
+		}
+		if f, err := os.Open(p); err == nil {
+			f.Close()
+			t.Skip("file permissions are not enforced (running as root)")
+		}
+		if _, _, err := Check(root, u); err == nil {
+			t.Fatal("an unreadable recipe must be an error")
+		}
+	})
+	t.Run("unreadable directory", func(t *testing.T) {
+		root, u := setup(t)
+		d := filepath.Join(root, "projects", "locked")
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(d, 0o000); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { os.Chmod(d, 0o755) })
+		if _, err := os.ReadDir(d); err == nil {
+			t.Skip("directory permissions are not enforced (running as root)")
+		}
+		if _, _, err := Check(root, u); err == nil {
+			t.Fatal("an unreadable directory must be an error")
+		}
+	})
+}
+
+func TestVerifyEdges(t *testing.T) {
+	pin := "    \"5.3\" = \"" + hexA + "\"\n"
+	good2 := second("https://formulae.brew.sh/api/formula/bash.json", "sha256="+hexA)
+	t.Run("url variable that cannot be expanded", func(t *testing.T) {
+		got := run(t, map[string]string{"gnu.org/bash": hcl("https://ftp.gnu.org/gnu/bash/bash-{{version.major}}.tar.gz", pin, direct(hexA), good2)}, "")
+		if !strings.Contains(strings.Join(got, "\n"), "cannot expand") {
+			t.Fatalf("got %q", got)
+		}
+	})
+	t.Run("two direct observations", func(t *testing.T) {
+		got := run(t, map[string]string{"gnu.org/bash": hcl(bashURL, pin, direct(hexA), direct(hexA), good2)}, "")
+		if !strings.Contains(strings.Join(got, "\n"), "have 2") {
+			t.Fatalf("got %q", got)
+		}
+	})
+	t.Run("no direct observation", func(t *testing.T) {
+		got := run(t, map[string]string{"gnu.org/bash": hcl(bashURL, pin, good2)}, "")
+		if !strings.Contains(strings.Join(got, "\n"), "have 0") {
+			t.Fatalf("got %q", got)
+		}
+	})
 }
