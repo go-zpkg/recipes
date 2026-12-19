@@ -88,6 +88,10 @@ distributable {
   sha256 = {
     "2.44" = "37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667"
   }
+
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # pin-observation 2.44 direct https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz file=glibc-2.44.tar.xz sha256=37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667 bytes=20620544 read=2026-12-19
+  # pin-observation 2.44 second https://raw.githubusercontent.com/NixOS/nixpkgs/master/pkgs/development/libraries/glibc/common.nix file=glibc-2.44.tar.xz sha256=37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667 read=2026-12-19
 }
 
 build {

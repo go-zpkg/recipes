@@ -46,6 +46,10 @@ distributable {
     "5.3" = "0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba"
   }
 
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # pin-observation 5.3 direct https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz file=bash-5.3.tar.gz sha256=0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba bytes=11355854 read=2026-12-19
+  # pin-observation 5.3 second https://formulae.brew.sh/api/formula/bash.json file=bash-5.3.tar.gz sha256=0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba read=2026-12-19
+
   # ⛔⛔ THE SIGNATURE URL WAS WRITTEN HERE AS `sha`, AND `sha` MEANS SOMETHING
   # ELSE: "where the expected SHA-256 of the archive is published … the build
   # FETCHES it and refuses a mismatch" (schema/package.schema.json:141,

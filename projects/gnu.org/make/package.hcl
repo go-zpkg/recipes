@@ -68,6 +68,10 @@ distributable {
     "4.4.1" = "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3"
   }
 
+  # No pin-observation lines yet: the bytes matched this pin and nixpkgs on
+  # 2026-12-19, but no record of the ftp.gnu.org read was kept and a retry
+  # timed out, so the pin is listed in tools/gnupins/unchecked.txt.
+
   # ⛔ NO `sha` FIELD. `sha` means "where the expected SHA-256 is PUBLISHED" —
   # a file the build fetches and compares — and no such file exists for this
   # project. Putting the signature URL there would fail every build (#89); it

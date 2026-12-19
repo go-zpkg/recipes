@@ -134,6 +134,14 @@ jobs:
       - name: every recipe can be read
         run: env "$(go -C "${{ github.workspace }}/tools/zpkb" tool -n github.com/go-zpkg/zpkb/cmd/zpkb)" lint --dir .
 
+      # Every GNU sha256 pin needs two recorded observations of the same file
+      # (a direct ftp.gnu.org read and an independent distribution record), or an
+      # explicit entry in tools/gnupins/unchecked.txt. The signature is not used.
+      - name: GNU pins carry two observations
+        run: |
+          go -C "${{ github.workspace }}/tools/gnupins" test ./...
+          go -C "${{ github.workspace }}/tools/gnupins" run . --dir "${{ github.workspace }}" --max-unchecked 35
+
       # ⛔⛔ AND EVERY RECIPE WILL EVENTUALLY HAVE TO STAND ALONE, WHICH IS A
       # DIFFERENT QUESTION FROM WHETHER IT PARSES. go-zpkg/recipes#50 reduced
       # all 183 entries to the keys they CHANGE, and that was right: artifact

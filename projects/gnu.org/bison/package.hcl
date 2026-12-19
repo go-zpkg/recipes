@@ -51,6 +51,12 @@ distributable {
   sha256 = {
     "3.8.2" = "9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2"
   }
+
+  # The pin rests on two observations of the same file (tools/gnupins checks it).
+  # The second one publishes blake2b (Arch PKGBUILD), recomputed here over the
+  # directly fetched bytes.
+  # pin-observation 3.8.2 direct https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz file=bison-3.8.2.tar.xz sha256=9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2 blake2b=e211b61494c911f55b72a8b70b5a48cdf4000ce9e675a1f1f52735bb8f57d93a3f8075341451263af9c9c531004907ae2b62b1873e7e4664c2cd26fa3b12271c bytes=2817324 read=2026-12-19
+  # pin-observation 3.8.2 second https://gitlab.archlinux.org/archlinux/packaging/packages/bison/-/raw/main/PKGBUILD file=bison-3.8.2.tar.xz sha256=9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2 blake2b=e211b61494c911f55b72a8b70b5a48cdf4000ce9e675a1f1f52735bb8f57d93a3f8075341451263af9c9c531004907ae2b62b1873e7e4664c2cd26fa3b12271c of=direct bytes=2817324 read=2026-12-19
 }
 
 # ⛔⛔ m4 IS A RUNTIME DEPENDENCY, NOT ONLY A BUILD ONE, and that is the single
