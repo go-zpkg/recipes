@@ -1,23 +1,39 @@
 // Command gnupins refuses a GNU source pin that rests on one observation.
 //
-// A recipe whose distributable is served from ftp.gnu.org may pin the
-// archive's sha256 only if the recipe records TWO independent observations of
-// that same file, written as comment lines next to the pin:
+// A recipe whose distributable is a GNU archive may pin its sha256 only if the
+// recipe records TWO independent observations of that same file, written as
+// comment lines in the file:
 //
 //	# pin-observation <version> direct <url> file=<name> sha256=<hex> [blake2b=<hex128>] [sha512=<hex128>] bytes=<n> read=<date>
 //	# pin-observation <version> second <url> file=<name> sha256=<hex> read=<date>
 //	# pin-observation <version> second <url> file=<name> sha256=<hex> blake2b=<hex128> of=direct bytes=<n> read=<date>
 //
 // "direct" is a fetch from https://ftp.gnu.org/gnu/ (the exact host, no port,
-// no mirror). "second" is an independent record of the SAME file (same name,
-// same compression), never a repack, from a host on the record allow-list.
-// The signature plays no part.
+// no mirror, no ".." in the path). "second" is an independent record of the
+// SAME file (same name, same compression), never a repack, from one of the
+// record locations in secondPrefixes (a host AND a path prefix: a whole host
+// such as raw.githubusercontent.com is not a record). The signature plays no
+// part. A read date may not lie in the future (one day of slack covers the time
+// zone).
 //
 // A second record that publishes another algorithm (blake2b, sha512) counts
 // only when the direct line carries the same digest, computed from the bytes
 // that were fetched, and both are well formed (128 lowercase hex digits);
 // every second record also names the sha256 the pin has, so a pin change has
 // to be written into every line.
+//
+// RECIPES ARE READ AS HCL (github.com/hashicorp/hcl/v2, native syntax), the
+// way zpkb reads them: the distributable block and its url and sha256 attributes
+// come from the syntax tree, the observations from the comment tokens, so a
+// header written as `distributable { # note` or indented is read the same.
+//
+// WHAT MAKES A RECIPE GNU. Any recipe with a distributable block that (a) lives
+// under projects/gnu.org/, or (b) whose url host is gnu.org or a subdomain of
+// it, or (c) whose url path begins /gnu/ or /pub/gnu/ (the layout of the GNU
+// mirrors, e.g. mirrors.kernel.org/gnu/). Moving a GNU url to a mirror
+// therefore keeps the recipe under the gate. NOT covered: a recipe outside
+// projects/gnu.org/ whose url is a mirror with another layout, a GNU project
+// published only through git or a forge, and a url that is not a literal string.
 //
 // WHAT THIS DOES NOT COVER. The gate reads comments; it holds no archive, so
 // it cannot recompute a digest, reach a host, or tell a true record from one
@@ -49,34 +65,44 @@ import (
 	"strings"
 	"time"
 
+	hcllib "github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/spf13/cobra"
+	"github.com/zclconf/go-cty/cty"
 )
 
 var osExit = os.Exit
 
+// now is the clock, replaced by tests.
+var now = time.Now
+
+// lex is the tokenizer, replaced by a test that forces its failure (the parse
+// that precedes it lexes the same bytes, so it cannot fail otherwise).
+var lex = hclsyntax.LexConfig
+
 var (
-	urlRe    = regexp.MustCompile(`^\s*url\s*=\s*"([^"]+)"`)
-	pinRe    = regexp.MustCompile(`^\s*"([^"]+)"\s*=\s*"([0-9a-f]{64})"\s*$`)
-	inlineRe = regexp.MustCompile(`"([^"]+)"\s*=\s*"([^"]*)"`)
-	laxObsRe = regexp.MustCompile(`^\s*#\s*pin-observation\b`)
-	obsRe    = regexp.MustCompile(`^\s*#\s*pin-observation\s+(\S+)\s+(direct|second)\s+(\S+)\s+(\S.*?)\s*$`)
+	laxObsRe = regexp.MustCompile(`^\s*(?:#|//|/\*)\s*pin-observation\b`)
+	obsRe    = regexp.MustCompile(`^\s*(?:#|//)\s*pin-observation\s+(\S+)\s+(direct|second)\s+(\S+)\s+(\S.*?)\s*$`)
 	sha256Re = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	sha512Re = regexp.MustCompile(`^[0-9a-f]{128}$`)
+	mirrorRe = regexp.MustCompile(`^(?:/pub)?/gnu/`)
 )
 
 // directHost is the only host a direct observation may name.
 const directHost = "ftp.gnu.org"
 
-// secondHosts are the record hosts a second observation may come from: none
-// serves a GNU mirror's bytes, each publishes a digest of the file.
-var secondHosts = map[string]bool{
-	"formulae.brew.sh":           true,
-	"raw.githubusercontent.com":  true,
-	"gitlab.archlinux.org":       true,
-	"gitweb.gentoo.org":          true,
-	"sources.debian.org":         true,
-	"src.fedoraproject.org":      true,
-	"packages.fedoraproject.org": true,
+// secondPrefixes are the record locations a second observation may come from,
+// as lowercase host+path prefixes: each publishes a digest of the file. None
+// serves a GNU mirror's bytes.
+var secondPrefixes = []string{
+	"formulae.brew.sh/api/formula/",
+	"raw.githubusercontent.com/gentoo/gentoo/",
+	"raw.githubusercontent.com/nixos/nixpkgs/",
+	"gitlab.archlinux.org/archlinux/packaging/packages/",
+	"gitweb.gentoo.org/repo/gentoo.git/",
+	"sources.debian.org/src/",
+	"src.fedoraproject.org/rpms/",
+	"packages.fedoraproject.org/pkgs/",
 }
 
 var knownFields = map[string]bool{"file": true, "sha256": true, "blake2b": true, "sha512": true, "bytes": true, "of": true, "read": true}
@@ -91,6 +117,7 @@ type observation struct {
 type recipe struct {
 	rel      string
 	template string
+	hasDist  bool
 	pins     map[string]string
 	obs      map[string][]observation
 	problems []string
@@ -143,9 +170,17 @@ func RootCmd() *cobra.Command {
 	return cmd
 }
 
-func isGNU(template string) bool {
-	t := strings.ToLower(template)
-	return strings.Contains(t, "//ftp.gnu.org") || strings.Contains(t, "//ftpmirror.gnu.org")
+// isGNU says whether a recipe is under the gate; see the package doc.
+func isGNU(rel, template string) bool {
+	if strings.HasPrefix(rel, "projects/gnu.org/") {
+		return true
+	}
+	u, err := url.Parse(template)
+	if err != nil {
+		return strings.Contains(strings.ToLower(template), "gnu.org")
+	}
+	host := strings.ToLower(u.Hostname())
+	return host == "gnu.org" || strings.HasSuffix(host, ".gnu.org") || mirrorRe.MatchString(u.Path)
 }
 
 func (r *recipe) problem(n int, format string, a ...any) {
@@ -161,6 +196,37 @@ func (r *recipe) addPin(n int, version, digest string) {
 	r.pins[version] = digest
 }
 
+// stringAttr evaluates a literal string attribute.
+func (r *recipe) distributable(b *hclsyntax.Block) {
+	r.hasDist = true
+	if a, ok := b.Body.Attributes["url"]; ok {
+		v, diags := a.Expr.Value(nil)
+		if diags.HasErrors() || v.Type() != cty.String || !v.IsKnown() || v.IsNull() {
+			r.problem(a.SrcRange.Start.Line, "url is not a literal string gnupins can read")
+		} else if r.template == "" {
+			r.template = v.AsString()
+		}
+	}
+	a, ok := b.Body.Attributes["sha256"]
+	if !ok {
+		return
+	}
+	line := a.SrcRange.Start.Line
+	v, diags := a.Expr.Value(nil)
+	if diags.HasErrors() || v.IsNull() || !v.IsKnown() || !(v.Type().IsObjectType() || v.Type().IsMapType()) {
+		r.problem(line, "sha256 is not a literal map of version to digest")
+		return
+	}
+	for it := v.ElementIterator(); it.Next(); {
+		k, e := it.Element()
+		if k.Type() != cty.String || e.Type() != cty.String || e.IsNull() {
+			r.problem(line, "sha256 map entry is not a version = \"digest\" pair")
+			continue
+		}
+		r.addPin(line, k.AsString(), e.AsString())
+	}
+}
+
 func parseRecipe(root, file string) (*recipe, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -168,97 +234,85 @@ func parseRecipe(root, file string) (*recipe, error) {
 	}
 	rel, _ := filepath.Rel(root, file)
 	r := &recipe{rel: filepath.ToSlash(rel), pins: map[string]string{}, obs: map[string][]observation{}}
-	inDist, inSHA := false, false
-	sc := bufio.NewScanner(bytes.NewReader(data))
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
-	for n := 1; sc.Scan(); n++ {
-		line := sc.Text()
-		t := strings.TrimSpace(line)
-		if strings.HasPrefix(line, "distributable") && strings.HasSuffix(t, "{") {
-			inDist = true
-		}
-		if inDist && !inSHA && r.template == "" {
-			if m := urlRe.FindStringSubmatch(line); m != nil {
-				r.template = m[1]
-			}
-		}
-		if inDist && !inSHA && strings.HasPrefix(t, "sha256") && strings.Contains(t, "{") {
-			_, rest, _ := strings.Cut(t, "{")
-			if body, _, closed := strings.Cut(rest, "}"); closed {
-				// one-line map: sha256 = { "v" = "h" }
-				for _, m := range inlineRe.FindAllStringSubmatch(body, -1) {
-					r.addPin(n, m[1], m[2])
-				}
-				if strings.TrimSpace(inlineRe.ReplaceAllString(body, "")) != "" && strings.Trim(inlineRe.ReplaceAllString(body, ""), " \t,") != "" {
-					r.problem(n, "unrecognised text in the sha256 map: %q", body)
-				}
-			} else {
-				inSHA = true
-				if c := strings.TrimSpace(strings.SplitN(rest, "#", 2)[0]); c != "" {
-					r.problem(n, "unrecognised text after the sha256 map opens: %q", rest)
-				}
-			}
-			continue
-		}
-		if inSHA {
-			code := strings.TrimSpace(strings.SplitN(line, "#", 2)[0])
-			switch {
-			case code == "":
-			case code == "}":
-				inSHA = false
-			default:
-				m := pinRe.FindStringSubmatch(code)
-				if m == nil {
-					r.problem(n, "unrecognised line in the sha256 map: %q", t)
-				} else {
-					r.addPin(n, m[1], m[2])
-				}
-			}
-			continue
-		}
-		if !laxObsRe.MatchString(line) {
-			continue
-		}
-		m := obsRe.FindStringSubmatch(line)
-		if m == nil {
-			r.problem(n, "malformed pin-observation line (want `# pin-observation <version> direct|second <https url> key=value...`): %q", t)
-			continue
-		}
-		o := observation{version: m[1], role: m[2], fields: map[string]string{}, line: n}
-		u, err := url.Parse(m[3])
-		if err != nil || u.Scheme != "https" || u.Host == "" {
-			r.problem(n, "observation url %q is not an https URL", m[3])
-			continue
-		}
-		o.url = u
-		bad := false
-		for _, kv := range strings.Fields(m[4]) {
-			k, v, ok := strings.Cut(kv, "=")
-			switch {
-			case !ok:
-				r.problem(n, "field %q is not key=value", kv)
-				bad = true
-			case !knownFields[k]:
-				r.problem(n, "unknown field %q", k)
-				bad = true
-			case o.fields[k] != "":
-				r.problem(n, "field %q appears twice", k)
-				bad = true
-			default:
-				o.fields[k] = v
-			}
-		}
-		if !bad {
-			r.obs[o.version] = append(r.obs[o.version], o)
+	f, diags := hclsyntax.ParseConfig(data, r.rel, hcllib.InitialPos)
+	if diags.HasErrors() {
+		r.problem(diags[0].Subject.Start.Line, "not valid HCL: %s", diags[0].Error())
+		return r, nil
+	}
+	for _, b := range f.Body.(*hclsyntax.Body).Blocks {
+		if b.Type == "distributable" {
+			r.distributable(b)
 		}
 	}
-	return r, sc.Err()
+	toks, diags := lex(data, r.rel, hcllib.InitialPos)
+	if diags.HasErrors() {
+		r.problem(diags[0].Subject.Start.Line, "not valid HCL: %s", diags[0].Error())
+		return r, nil
+	}
+	for _, tok := range toks {
+		if tok.Type == hclsyntax.TokenComment {
+			r.observation(tok.Range.Start.Line, string(tok.Bytes))
+		}
+	}
+	return r, nil
+}
+
+// observation reads one comment, if it is a pin-observation.
+func (r *recipe) observation(n int, text string) {
+	if !laxObsRe.MatchString(text) {
+		return
+	}
+	t := strings.TrimSpace(text)
+	m := obsRe.FindStringSubmatch(t)
+	if m == nil {
+		r.problem(n, "malformed pin-observation line (want `# pin-observation <version> direct|second <https url> key=value...`): %q", t)
+		return
+	}
+	o := observation{version: m[1], role: m[2], fields: map[string]string{}, line: n}
+	u, err := url.Parse(m[3])
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		r.problem(n, "observation url %q is not an https URL", m[3])
+		return
+	}
+	o.url = u
+	bad := false
+	for _, kv := range strings.Fields(m[4]) {
+		k, v, ok := strings.Cut(kv, "=")
+		switch {
+		case !ok:
+			r.problem(n, "field %q is not key=value", kv)
+			bad = true
+		case !knownFields[k]:
+			r.problem(n, "unknown field %q", k)
+			bad = true
+		case o.fields[k] != "":
+			r.problem(n, "field %q appears twice", k)
+			bad = true
+		default:
+			o.fields[k] = v
+		}
+	}
+	if !bad {
+		r.obs[o.version] = append(r.obs[o.version], o)
+	}
+}
+
+// hasDotDot reports a ".." segment in a url path.
+func hasDotDot(p string) bool {
+	for _, seg := range strings.Split(p, "/") {
+		if seg == ".." {
+			return true
+		}
+	}
+	return false
 }
 
 // wellFormed reports the fields of o that are not what their name says.
 func (r *recipe) wellFormed(o observation) {
-	if _, err := time.Parse("2006-01-02", o.fields["read"]); err != nil {
+	if d, err := time.Parse("2006-01-02", o.fields["read"]); err != nil {
 		r.problem(o.line, "read=%q is not a YYYY-MM-DD date", o.fields["read"])
+	} else if d.After(now().UTC().AddDate(0, 0, 1)) {
+		r.problem(o.line, "read=%s is in the future", o.fields["read"])
 	}
 	if v, ok := o.fields["sha256"]; ok && !sha256Re.MatchString(v) {
 		r.problem(o.line, "sha256=%q is not 64 lowercase hex digits", v)
@@ -273,6 +327,20 @@ func (r *recipe) wellFormed(o observation) {
 			r.problem(o.line, "bytes=%q is not a positive integer", v)
 		}
 	}
+}
+
+// recordLocation reports whether u is under a secondPrefixes entry.
+func recordLocation(u *url.URL) bool {
+	if u.Port() != "" || hasDotDot(u.Path) {
+		return false
+	}
+	loc := strings.ToLower(u.Hostname() + path.Clean("/"+u.Path))
+	for _, p := range secondPrefixes {
+		if strings.HasPrefix(loc, p) {
+			return true
+		}
+	}
+	return false
 }
 
 func (r *recipe) verify(version, pin string) {
@@ -301,8 +369,8 @@ func (r *recipe) verify(version, pin string) {
 		r.problems = append(r.problems, fmt.Sprintf("%s: version %s: pinned with no second observation", r.rel, version))
 	}
 	d := direct[0]
-	if d.url.Host != directHost || !strings.HasPrefix(d.url.Path, "/gnu/") || path.Base(d.url.Path) != want {
-		r.problem(d.line, "a direct observation reads https://%s/gnu/.../%s, not %s", directHost, want, d.url)
+	if d.url.Host != directHost || !strings.HasPrefix(d.url.Path, "/gnu/") || hasDotDot(d.url.Path) || path.Base(d.url.Path) != want {
+		r.problem(d.line, "a direct observation reads https://%s/gnu/.../%s (no \"..\"), not %s", directHost, want, d.url)
 	}
 	if d.fields["sha256"] != pin {
 		r.problem(d.line, "direct sha256=%q differs from the pin %s", d.fields["sha256"], pin)
@@ -311,9 +379,8 @@ func (r *recipe) verify(version, pin string) {
 		r.problem(d.line, "direct observation needs bytes=<positive integer>")
 	}
 	for _, s := range second {
-		host := strings.ToLower(s.url.Hostname())
-		if !secondHosts[host] || s.url.Port() != "" {
-			r.problem(s.line, "a second observation must come from a record host (not a GNU mirror, no port), not %s", s.url.Host)
+		if !recordLocation(s.url) {
+			r.problem(s.line, "a second observation must come from a record location (host and path prefix, no port, no \"..\"; not a GNU mirror), not %s", s.url)
 		}
 		if s.fields["sha256"] != pin {
 			r.problem(s.line, "second sha256=%q differs from the pin %s (every second record names the pin)", s.fields["sha256"], pin)
@@ -396,7 +463,7 @@ func CheckMax(root, uncheckedFile string, maxUnchecked int) ([]string, int, erro
 		}
 		problems = append(problems, r.problems...)
 		r.problems = nil
-		if !isGNU(r.template) {
+		if !r.hasDist || !isGNU(r.rel, r.template) {
 			continue
 		}
 		if len(r.pins) == 0 {

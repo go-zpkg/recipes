@@ -39,4 +39,5 @@ projects/gnu.org/nettle/package.hcl 3.10.2 fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab
 projects/gnu.org/patch/package.hcl 2.8.1 3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17 # not yet cross-checked
 projects/gnu.org/sed/package.hcl 4.10 b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7 # not yet cross-checked
 projects/gnu.org/wget/package.hcl 1.25.0 766e48423e79359ea31e41db9e5c289675947a7fcf2efdcedb726ac9d0da3784 # not yet cross-checked
+projects/freetype.org/package.hcl 2.15.0 9186627467a616d9a9e3e574748ac0c45fa77398e6364edef3041a8ba8d92f64 # newly under the gate: url is download.savannah.gnu.org (a .gnu.org host); the recipe records a sourceforge copy and a signature, not yet in pin-observation form
 projects/invisible-island.net/ncurses/package.hcl 6.6 355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11 # not yet cross-checked
