@@ -51,6 +51,9 @@ distributable {
     "3.12" = "7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd"
   }
 
+  # pin-observation 3.12 direct https://ftp.gnu.org/gnu/diffutils/diffutils-3.12.tar.xz file=diffutils-3.12.tar.xz sha256=7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd bytes=1938800 read=2026-12-19
+  # pin-observation 3.12 second https://formulae.brew.sh/api/formula/diffutils.json file=diffutils-3.12.tar.xz sha256=7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd read=2026-12-19
+
   # No `sha` field: that one means "where the expected SHA-256 is published" and
   # the build fetches it, so a signature URL there fails every build (#89). The
   # signature is in `provenance` below (go-zpkg/zpkb#282).

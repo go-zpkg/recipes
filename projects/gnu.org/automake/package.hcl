@@ -56,6 +56,9 @@ distributable {
     "1.20" = "f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248"
   }
 
+  # pin-observation 1.20 direct https://ftp.gnu.org/gnu/automake/automake-1.20.tar.xz file=automake-1.20.tar.xz sha256=f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248 bytes=1694124 read=2026-12-19
+  # pin-observation 1.20 second https://formulae.brew.sh/api/formula/automake.json file=automake-1.20.tar.xz sha256=f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248 read=2026-12-19
+
   # ⚠ THE APIVERSION COUPLING, stated here because it binds this block to
   # `provides` below: automake installs `automake-1.20` and `aclocal-1.20` as
   # well as the unversioned names, from configure.ac:52 `APIVERSION=1.20`. A

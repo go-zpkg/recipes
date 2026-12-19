@@ -71,12 +71,15 @@ distributable {
     "5.4.2" = "b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a"
   }
 
-  # Only 5.3.2 rests on two observations of the same file (tools/gnupins checks it);
-  # 5.4.1 and 5.4.2 are listed in tools/gnupins/unchecked.txt.
+  # 5.3.2 and 5.4.2 rest on two observations of the same file (tools/gnupins checks
+  # them); 5.4.1 is listed in tools/gnupins/unchecked.txt (no independent record of
+  # its digest was opened).
   # The second one publishes blake2b (Gentoo Manifest), recomputed here over the
   # directly fetched bytes; Debian's gawk_5.3.2.orig.tar.xz is a repack and does not count.
   # pin-observation 5.3.2 direct https://ftp.gnu.org/gnu/gawk/gawk-5.3.2.tar.xz file=gawk-5.3.2.tar.xz sha256=f8c3486509de705192138b00ef2c00bbbdd0e84c30d5c07d23fc73a9dc4cc9cc blake2b=8536777bb45c63d737ef08b3f1b98285cb29ec54400e35b2139c2bc66b464e3ec4950274614d95d94dc7eae18c57333b7c30a44d993855258155fc82b749042a bytes=3749260 read=2026-12-19
   # pin-observation 5.3.2 second https://raw.githubusercontent.com/gentoo/gentoo/master/sys-apps/gawk/Manifest file=gawk-5.3.2.tar.xz sha256=f8c3486509de705192138b00ef2c00bbbdd0e84c30d5c07d23fc73a9dc4cc9cc blake2b=8536777bb45c63d737ef08b3f1b98285cb29ec54400e35b2139c2bc66b464e3ec4950274614d95d94dc7eae18c57333b7c30a44d993855258155fc82b749042a of=direct bytes=3749260 read=2026-12-19
+  # pin-observation 5.4.2 direct https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz file=gawk-5.4.2.tar.xz sha256=b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a bytes=3888524 read=2026-12-19
+  # pin-observation 5.4.2 second https://formulae.brew.sh/api/formula/gawk.json file=gawk-5.4.2.tar.xz sha256=b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a read=2026-12-19
 
   # ⛔ NO `sha` FIELD: it means "where the expected SHA-256 is PUBLISHED", a
   # file the build fetches and compares, and a `.sig` there fails every build
