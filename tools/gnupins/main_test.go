@@ -625,6 +625,7 @@ func TestUnnormalisableTemplate(t *testing.T) {
 		"pub, query":       "https://mirrors.kernel.org/pub/gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
 		"double slash":     "https://mirrors.kernel.org//gnu/bash/bash-{{version.raw}}.tar.gz?x=1",
 		"encoded host dot": "https://mirrors%2ekernel.org/gnu/bash/bash-{{version.raw}}.tar.gz",
+		"dot dot":          "https://mirrors.kernel.org/x/../gnu/bash/bash-{{version.raw}}.tar.gz",
 		"bad escape":       "https://mirrors.kernel.org/gnu/bash/bash-{{version.raw}}%zz.tar.gz",
 	} {
 		got := run(t, map[string]string{"example.net/bash": hcl(u, pin)}, "")
