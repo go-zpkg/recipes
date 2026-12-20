@@ -323,6 +323,35 @@ build {
     # MAKEFLAGS) overrides the `include SUPPORTED` list (:532). The prefix is
     # the same install_root `make install` used (:568 --prefix=$(install_root)).
     "make localedata/install-locale-files SUPPORTED-LOCALES=C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+
+    # ⛔ THE LINKER SCRIPTS NAME THEIR FILES WITHOUT A DIRECTORY. `make install`
+    # writes absolute paths into them: Makerules:1021-1029 for libc.so
+    # (`GROUP ( $(slibdir)/libc.so.6 $(libdir)/libc_nonshared.a AS_NEEDED (
+    # $(rtlddir)/ld-linux-… ) )`), math/Makefile:512-517 for libm.so and
+    # :527-531 for libm.a. zpkb's compiler passes --sysroot=<this prefix>, and a
+    # linker prepends the sysroot to an absolute path read from a script that
+    # itself lies under the sysroot (lld/ELF/ScriptParser.cpp:313-322), so the
+    # first C link of seed pass 2f died in gawk's configure with
+    #
+    #   ld.lld: error: <prefix>/lib/libc.so:5: cannot find
+    #   <prefix>/lib/libc.so.6 inside <prefix>/
+    #
+    # printed only as "C compiler cannot create executables". A bare name is
+    # looked up beside the script first (ScriptParser.cpp:337-347), with or
+    # without a sysroot, and every file named here is installed beside it.
+    # Only text files that announce themselves are edited: on an architecture
+    # without libmvec, libm.so is a symlink and libm.a a real archive.
+    {
+      run = <<EOT
+for f in "{{prefix}}"/lib/*.so "{{prefix}}"/lib/*.a "{{prefix}}"/lib64/*.so "{{prefix}}"/lib64/*.a; do
+  if test -f "$f" && ! test -L "$f" && head -c 64 "$f" | grep -a -q 'GNU ld script'; then
+    sed -i -e '/^GROUP (/s| /[^ ]*/| |g' "$f"
+    echo "== $f"
+    cat "$f"
+  fi
+done
+EOT
+    },
   ]
 }
 
@@ -441,6 +470,45 @@ for f in "$P"/lib/ld-linux-*.so.* "$P"/lib/libc.so.6 "$P"/bin/localedef "$P"/sbi
   fi
 done
 "$P/bin/localedef" --version
+EOT
+    },
+
+    # ⛔ NO LINKER SCRIPT MAY NAME AN ABSOLUTE PATH (see the last step of the
+    # build script): it cannot be linked through --sysroot=<this prefix>. Every
+    # name must also exist beside the script, and libc.so must BE a script, so
+    # that a loop that matched nothing is not read as a pass.
+    {
+      run = <<EOT
+seen=
+for f in "{{prefix}}"/lib/*.so "{{prefix}}"/lib/*.a "{{prefix}}"/lib64/*.so "{{prefix}}"/lib64/*.a; do
+  if test -f "$f" && ! test -L "$f" && head -c 64 "$f" | grep -a -q 'GNU ld script'; then
+    seen="$seen $(basename "$f")"
+    group="$(grep -E '^(GROUP|INPUT)' "$f")"
+    for w in $group; do
+      case "$w" in
+      GROUP | INPUT | AS_NEEDED | "(" | ")") ;;
+      */*)
+        echo "glibc: $f names $w; a linker script must name files beside it, without a directory" >&2
+        exit 1
+        ;;
+      *)
+        if ! test -e "$(dirname "$f")/$w"; then
+          echo "glibc: $f names $w, which is not installed beside it" >&2
+          exit 1
+        fi
+        ;;
+      esac
+    done
+  fi
+done
+echo "linker scripts checked:$seen"
+case " $seen " in
+*" libc.so "*) ;;
+*)
+  echo "glibc: libc.so is not a linker script, so nothing was checked" >&2
+  exit 1
+  ;;
+esac
 EOT
     },
 
