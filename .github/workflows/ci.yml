@@ -1,6 +1,7 @@
 name: ci
 
-# 183 recipes that CONSUMERS read over HTTP, and until this lane existed
+# Recipes that CONSUMERS read over HTTP (183 when this lane was written, 437
+# measured with `zpkb lint --dir .` on 2026-12-13), and until this lane existed
 # nothing checked one. An overlay recipe is not a build input we can retry:
 # `zpkx` fetches it while resolving a closure, so a file that does not parse
 # breaks every install of that project, silently, for everyone — with no build
@@ -578,7 +579,7 @@ jobs:
       # github.com/ggml-org/llama.cpp — the four large ones, each read in its
       # own build system rather than skimmed. `--require-provenance` now stands
       # with NO --max-no-provenance at all, which is the stricter reading and
-      # the flag's own default: every one of the 222 recipes records which of
+      # the flag's own default: every one of the recipes (222 then) records which of
       # its project's files its build came from.
       #
       # ⛔ WHAT THE READING FOUND, because none of it was the point and all of
@@ -708,6 +709,13 @@ jobs:
       # refused. Measured with zpkb v0.94.0 at 61beb73: go.dev, go.dev/dev-simd,
       # nvidia.com/cuda-cudart, rust-lang.org/cargo. Each is fixed by a pinned
       # `sources` entry (extract = false for a plain file), then this drops.
+      #
+      # ⭐ NOW EXACTLY ONE, measured 2026-12-13 with zpkb v0.139.0 (the pin in
+      # tools/zpkb): `zpkb lint --dir . --max-script-fetches 0` reports
+      # "1 of 437 recipe(s) ... nvidia.com/cuda-cudart: 2 line(s)", and the
+      # ceiling of 1 is "at the stated ceiling". The other three were fixed.
+      # Fetches in a TEST script are counted apart and not held by this
+      # ceiling (5 recipes, 6 lines at that measurement).
       - name: no new recipe downloads from inside its build script
         run: >
           "$(go -C "${{ github.workspace }}/tools/zpkb" tool -n github.com/go-zpkg/zpkb/cmd/zpkb)" lint --dir .
