@@ -58,24 +58,30 @@ distributable {
   #   Zen Dodd <mail@steadytao.com>
   #   no keyserver was asked
   #   2 key(s) read from the file
+  #
+  # 3.5.3, 1886267 bytes: the same command with --version 3.5.3, the same
+  # signer. Gentoo's net-misc/rsync Manifest records the same SHA512 and BLAKE2B.
   sha256 = {
+    "3.5.3" = "5e7bf581746e89bceb8f07ee0737e8e507ce8502a939354a24da1411c4dc8446"
     "3.5.2" = "a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8"
   }
 }
 
+# Runtime, not build-only: bin/rsync NEEDS libcrypto.so.3, libzstd.so.1 and
+# liblz4.so.1, so an install has to bring all three.
+dependencies = {
+  # --enable-openssl below. The OpenSSL linking exception at the top of
+  # COPYING exists for exactly this.
+  "openssl.org" = "^3"
+
+  # --enable-zstd and --enable-lz4 below. Both are wire compression
+  # algorithms rsync negotiates, so a peer that has them and a peer that
+  # does not simply agree on something else — unlike zlib, see below.
+  "facebook.com/zstd" = ">=1.5"
+  "lz4.org"           = "*"
+}
+
 build {
-  dependencies = {
-    # --enable-openssl below. The OpenSSL linking exception at the top of
-    # COPYING exists for exactly this.
-    "openssl.org" = "^3"
-
-    # --enable-zstd and --enable-lz4 below. Both are wire compression
-    # algorithms rsync negotiates, so a peer that has them and a peer that
-    # does not simply agree on something else — unlike zlib, see below.
-    "facebook.com/zstd" = ">=1.5"
-    "lz4.org"           = "*"
-  }
-
   # ⛔⛔ THE CENSUS, AND THE FIRST ENTRY IS THE ONE THAT MATTERS MOST BECAUSE IT
   # GOES THE OTHER WAY. 51 distinct `--with|--without|--enable|--disable`
   # switches were read out of `configure.sh`; what follows states every one

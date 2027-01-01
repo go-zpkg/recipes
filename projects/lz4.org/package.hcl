@@ -61,9 +61,14 @@ distributable {
   # 1.11.1 (2026-11-20, go-zpkg/recipes#208): fetched with `zpkb sourcepin`,
   # 553363 bytes, and this time corroborated by the AUTHOR's own file —
   # lz4-1.11.1.tar.gz.sha256 beside the asset answered and says the same digest.
+  #
+  # 1.12.0 (2027-01-01): 620526 bytes, equal to the author's
+  # lz4-1.12.0.tar.gz.sha256 and to the digest GitHub's API gives for the asset.
+  # The release also has a sigstore bundle, which was not verified here.
   sha256 = {
     "1.11.0" = "247e5fa64da5f7b75ee3dd3bed484076396c9ebe8254d9ccf693eb62800c5e26"
     "1.11.1" = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
+    "1.12.0" = "90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954"
   }
 }
 

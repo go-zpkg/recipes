@@ -282,7 +282,14 @@ build {
     # file), so the compiler is supported and the diagnostic is clang-specific
     # and harmless (the fields are only tested for non-zero). Only THAT warning
     # is demoted from an error, and it still prints; every other -Werror holds.
-    "../configure $ARGS \"CFLAGS=-O2 -Wno-error=single-bit-bitfield-constant-conversion\"",
+    #
+    # The option is clang's alone, and gcc refuses a -Wno-error= it does not know
+    # ("no option '-Wsingle-bit-bitfield-constant-conversion'", config.log:114,
+    # gcc 15.2.0 of the seed, 2027-01-01), so configure found no working
+    # compiler. The compiler is asked, rather than its name guessed.
+    "GLIBC_CFLAGS=-O2",
+    "if $${CC:-cc} -Wno-error=single-bit-bitfield-constant-conversion -fsyntax-only -x c /dev/null; then GLIBC_CFLAGS=\"$GLIBC_CFLAGS -Wno-error=single-bit-bitfield-constant-conversion\"; fi",
+    "../configure $ARGS \"CFLAGS=$GLIBC_CFLAGS\"",
     #
     # ⛔ Seed pass 1m (log :176412-176668): the PROGRAMS (io/pwd, zdump,
     # iconv_prog, locale, ldconfig, sln, iconvconfig) failed to link with
@@ -300,8 +307,16 @@ build {
     # directory, which --print-file-name does search). The variables are plain `=`
     # assignments, so a make command-line value replaces them; the lookup stays
     # the compiler's own, so no path is spelled here.
-    "make --jobs {{ hw.concurrency }} '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
-    "make install '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    #
+    # gcc has the opposite pair: it knows crtbeginS.o and not clang_rt.crtbegin.o
+    # ("ld: cannot find clang_rt.crtbegin.o", gcc 15.2.0 of the seed, 2027-01-01).
+    # --print-file-name answers a name it cannot find with that name unchanged, so
+    # the compiler is asked, and glibc's own defaults stand when it says no. The
+    # replacements are the script's positional parameters, read as "$@" below.
+    "set --",
+    "if [ \"$($${CC:-cc} --print-file-name=clang_rt.crtbegin.o)\" != clang_rt.crtbegin.o ]; then set -- '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'; fi",
+    "make --jobs {{ hw.concurrency }} \"$@\"",
+    "make install \"$@\"",
     # ⛔ Seed pass 1n (log :23152-26048): `make install` ran localedef's INSTALL
     # but compiled no locale, so the package carried no C.UTF-8, and gnu.org/sed's
     # multibyte assertion (`LC_ALL=C.UTF-8`) failed with `locale -a` listing only
@@ -322,7 +337,7 @@ build {
     # a command-line SUPPORTED-LOCALES (passed to the sub-make through
     # MAKEFLAGS) overrides the `include SUPPORTED` list (:532). The prefix is
     # the same install_root `make install` used (:568 --prefix=$(install_root)).
-    "make localedata/install-locale-files SUPPORTED-LOCALES=C.UTF-8/UTF-8 '+prector=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctor=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`' '+prectorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtbegin.o`' '+postctorS=`$(CC) $(sysdep-LDFLAGS) --print-file-name=clang_rt.crtend.o`'",
+    "make localedata/install-locale-files SUPPORTED-LOCALES=C.UTF-8/UTF-8 \"$@\"",
 
     # ⛔ THE LINKER SCRIPTS NAME THEIR FILES WITHOUT A DIRECTORY. `make install`
     # writes absolute paths into them: Makerules:1021-1029 for libc.so

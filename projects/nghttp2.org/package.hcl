@@ -30,8 +30,15 @@ distributable {
 
   # 1995680 bytes, and reproducing the line for this file in the release's own
   # `checksums.txt` exactly.
+  #
+  # 1.72.0 (2027-01-01): 2774392 bytes, equal to its line in `checksums.txt` and
+  # to the digest GitHub's API gives for the asset. The growth is the bundled
+  # mruby, a newer release with its own compiler and regexp code. Outside
+  # third-party, every file the v1.72.0 tag also has is the same, except
+  # ChangeLog.
   sha256 = {
     "1.71.0" = "c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116"
+    "1.72.0" = "19c0d906518f5bdd83d15a682380c5feada51af719ba80060d0d8b770ee7ef6e"
   }
 
   # ⛔⛔ THE SIGNATURE'S KEY IS NOT THE MAINTAINER'S, AND IS PUBLISHED NOWHERE
