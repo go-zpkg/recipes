@@ -103,10 +103,27 @@ distributable {
   # fetcher, and the same two paths agree — cmake-4.5.1-SHA-256.txt line 20
   # carries the identical digest. Same rung as 4.5.0: published checksum,
   # signature over it not verified (provenance says why).
+  #
+  # 4.5.2 (2027-01-01): 13901766 bytes. The digest computed from the GitHub
+  # release asset equals line 20 of cmake-4.5.2-SHA-256.txt, on GitHub and on
+  # cmake.org alike, and the archive's size, SHA512 and BLAKE2B equal those in
+  # Gentoo's dev-build/cmake Manifest. Signature still not verified.
   sha256 = {
     "4.5.0" = "424352d6133e8455e020da787008e8dc67abb18820af3532572ab35657e49213"
     "4.5.1" = "a79bf33cbe05686fdf79c2bbbcfe5e8e62ad16d3d540fa737cbedfeed41fb69e"
+    "4.5.2" = "643d30d1e939eaf827a9a8c4f1ec3ff67c2f6df9f8b90dc523f2c37eb545a2a7"
   }
+}
+
+# Runtime, not build-only: bin/cmake, bin/cpack and bin/ctest NEED libcurl.so.4,
+# libexpat.so.1, liblzma.so.5, libz.so.1 and libzstd.so.1, so an install has to
+# bring all five. They are five of the seven bundled libraries discussed below.
+dependencies = {
+  "curl.se"            = "*"
+  "libexpat.github.io" = "*"
+  "zlib.net"           = "*"
+  "tukaani.org/xz"     = "*"
+  "facebook.com/zstd"  = "*"
 }
 
 build {
@@ -123,14 +140,10 @@ build {
     # census in the ARGS block: CMake vendors TWELVE third-party libraries and
     # uses its own copies by default. Each of these is a library the store
     # already carries, so vendoring it would ship a second, unpatched copy that
-    # `zpkb sonames`, the advisory machinery and the SBOM cannot see.
-    "curl.se"                    = "*"
-    "libexpat.github.io"         = "*"
-    "zlib.net"                   = "*"
-    "sourceware.org/bzip2"       = "*"
-    "tukaani.org/xz"             = "*"
-    "nghttp2.org"                = "*"
-    "facebook.com/zstd"          = "*"
+    # `zpkb sonames`, the advisory machinery and the SBOM cannot see. Five are
+    # runtime dependencies, declared above; no installed program NEEDS these two.
+    "sourceware.org/bzip2" = "*"
+    "nghttp2.org"          = "*"
   }
 
   # ⛔⛔ THE SWITCH CENSUS. Every option in `bootstrap`'s own usage block

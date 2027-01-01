@@ -167,7 +167,14 @@ build {
   }
 
   script = [
-    "./configure $ARGS",
+    # gmp 6.3.0's own compiler probe is pre-C23 C: "long long reliability test
+    # 1" declares `void g(){}` and calls it with six arguments. gcc 15 defaults
+    # to C23, where `()` means "no parameters", so configure rejects a working
+    # compiler: "too many arguments to function 'g'; expected 0, have 6", then
+    # "could not find a working compiler". C17 is the last standard in which the
+    # probe is valid. It goes into CC, not CFLAGS, so that the optimisation
+    # flags stay whoever's they already were; clang accepts the same option.
+    "./configure $ARGS CC=\"$${CC:-cc} -std=gnu17\"",
     "make --jobs {{ hw.concurrency }}",
     "make install",
   ]
@@ -284,18 +291,21 @@ those as corroborating each other would be the mistake this note exists to
 prevent.
 
 ⚠ One thing read in Arch's recipe and deliberately not copied: it applies a
-`gmp-gcc-15.patch` "Fix build with GCC 15". This tree's compiler is clang
-(go-zpkg/recipes#127 established that clang ≥ 18 is what the toolchain
-offers), so that patch addresses a compiler this build does not use — and
-go-zpkg/packages#431 forbids seeding from other distributions' packaging in any
-case.
+`gmp-gcc-15.patch` "Fix build with GCC 15". go-zpkg/packages#431 forbids seeding from other
+distributions' packaging. The failure itself is real here: this tree's usual
+compiler is clang (go-zpkg/recipes#127), but under a seed gmp is built by the
+seed's gcc 15, before clang exists. The `-std=gnu17` in the build script
+answers that, and was derived from configure's own config.log, not from the
+patch.
 
-⛔ NOT BUILT. No session here can run the factory, so what is established is
-this recipe's INPUTS — all twelve switches with every default stated, the three
-decided with their mechanism traced to configure.ac and acinclude.m4, the
-licence disjunction from gmp's own header, and the measured negative that
-readline cannot reach the artifact. The test block is written to fail on the
-thing most likely to be wrong: a library that installs and then cannot multiply,
-which is what a wrong-CPU build looks like.
+BUILT on linux/x86-64 on 2027-01-01, with `zpkb factory --stage-only` under the
+go-zpkg seed and its gcc 15.2.0; the test block passed. Not built with clang by
+that run, and not on any other platform. What was established by reading: all
+twelve switches with every default stated, the three decided with their
+mechanism traced to configure.ac and acinclude.m4, the licence disjunction from
+gmp's own header, and the measured negative that readline cannot reach the
+artifact. The test block is written to fail on the thing most likely to be
+wrong: a library that installs and then cannot multiply, which is what a
+wrong-CPU build looks like.
 EOT
 }
